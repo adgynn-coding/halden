@@ -12,11 +12,10 @@ export default function AppError({
       className="max-w-xl border-y border-hairline py-8"
     >
       <h2 className="font-display text-lg font-bold text-danger">
-        Une erreur est survenue lors du chargement
+        Erreur de chargement
       </h2>
-      <p className="mt-2 text-sm text-ink-secondary">
-        Impossible de récupérer vos données pour le moment. Vérifiez votre
-        connexion réseau et réessayez.
+      <p className="mt-1.5 text-sm text-ink-secondary">
+        Impossible de charger vos données. Vérifiez votre connexion.
       </p>
       <div className="mt-5">
         <button

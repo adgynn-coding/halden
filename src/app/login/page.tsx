@@ -36,16 +36,14 @@ export default async function LoginPage() {
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
         <div className="space-y-6 border-y border-hairline py-8">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <h1 className="font-display text-2xl font-bold text-ink">
-              {canCreateOwner
-                ? "Initialiser votre espace Halden"
-                : "Connexion à Halden"}
+              {canCreateOwner ? "Créer le compte" : "Connexion"}
             </h1>
             <p className="text-sm text-ink-secondary">
               {canCreateOwner
-                ? "Créez l'unique compte propriétaire de cette instance. Pensez ensuite à passer ALLOW_SIGNUP à false."
-                : "Connectez-vous pour consulter vos relances du jour et gérer vos prospects."}
+                ? "Créez l'accès propriétaire, puis passez ALLOW_SIGNUP à false."
+                : "Accédez à vos relances et vos prospects."}
             </p>
           </div>
 

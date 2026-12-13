@@ -123,8 +123,7 @@ export function ProspectForm({
 
       if (!response.ok) {
         setFormError(
-          payload?.error ??
-            "Impossible d'enregistrer ce prospect. Vos valeurs saisies sont conservées.",
+          payload?.error ?? "Échec de l'enregistrement. Vos champs sont conservés.",
         );
         if (payload?.fieldErrors) {
           setFieldErrors(payload.fieldErrors);
@@ -135,9 +134,7 @@ export function ProspectForm({
       router.push("/prospects");
       router.refresh();
     } catch {
-      setFormError(
-        "Connexion interrompue. Vos valeurs saisies restent affichées ; réessayez dès que le réseau revient.",
-      );
+      setFormError("Réseau indisponible. Vos champs sont conservés.");
     } finally {
       setSubmitting(false);
     }
@@ -180,7 +177,7 @@ export function ProspectForm({
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="name" className="block text-sm font-medium text-ink">
-            Nom du prospect ou de l&apos;entreprise
+            Nom
           </label>
           <input
             id="name"
@@ -189,7 +186,7 @@ export function ProspectForm({
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex. Pharmacie du Plateau"
+            placeholder="Pharmacie du Plateau"
             className="min-h-11 w-full rounded-md border border-hairline bg-subtle px-3 text-ink placeholder:text-ink-muted"
           />
           {fieldErrors.name?.[0] ? (
@@ -201,7 +198,7 @@ export function ProspectForm({
 
         <div className="space-y-1.5">
           <label htmlFor="phone" className="block text-sm font-medium text-ink">
-            Téléphone (10 chiffres Côte d&apos;Ivoire)
+            Téléphone
           </label>
           <input
             id="phone"
@@ -211,7 +208,7 @@ export function ProspectForm({
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="Ex. 07 01 02 03 04"
+            placeholder="07 01 02 03 04"
             className="tabular-nums min-h-11 w-full rounded-md border border-hairline bg-subtle px-3 text-ink placeholder:text-ink-muted"
           />
           {fieldErrors.phone?.[0] ? (
@@ -231,9 +228,7 @@ export function ProspectForm({
                 aria-hidden="true"
               />
               <div>
-                <p className="font-medium">
-                  Ce numéro existe déjà dans vos prospects :
-                </p>
+                <p className="font-medium">Numéro déjà enregistré :</p>
                 <ul className="mt-0.5 space-y-0.5">
                   {duplicates.map((match) => (
                     <li key={match.id}>
@@ -256,7 +251,7 @@ export function ProspectForm({
             htmlFor="businessType"
             className="block text-sm font-medium text-ink"
           >
-            Type d&apos;activité
+            Activité
           </label>
           <input
             id="businessType"
@@ -265,7 +260,7 @@ export function ProspectForm({
             required
             value={businessType}
             onChange={(e) => setBusinessType(e.target.value)}
-            placeholder="Ex. Restaurant, Salon de coiffure"
+            placeholder="Restaurant, salon, boutique"
             className="min-h-11 w-full rounded-md border border-hairline bg-subtle px-3 text-ink placeholder:text-ink-muted"
           />
           {fieldErrors.businessType?.[0] ? (
@@ -280,7 +275,7 @@ export function ProspectForm({
             htmlFor="channel"
             className="block text-sm font-medium text-ink"
           >
-            Canal de premier contact
+            Canal
           </label>
           <select
             id="channel"
@@ -302,7 +297,7 @@ export function ProspectForm({
             htmlFor="status"
             className="block text-sm font-medium text-ink"
           >
-            Statut actuel
+            Statut
           </label>
           <select
             id="status"
@@ -324,7 +319,7 @@ export function ProspectForm({
             htmlFor="followUpDate"
             className="block text-sm font-medium text-ink"
           >
-            Date de relance
+            Relance
           </label>
           <input
             id="followUpDate"
@@ -347,7 +342,7 @@ export function ProspectForm({
           htmlFor="problemNote"
           className="block text-sm font-medium text-ink"
         >
-          Problème évoqué par le prospect
+          Problème évoqué
         </label>
         <textarea
           id="problemNote"
@@ -355,7 +350,7 @@ export function ProspectForm({
           rows={4}
           value={problemNote}
           onChange={(e) => setProblemNote(e.target.value)}
-          placeholder="Notez ce que le prospect a dit pendant l'échange."
+          placeholder="Besoin ou blocage mentionné pendant l'échange"
           className="w-full rounded-md border border-hairline bg-subtle p-3 text-ink placeholder:text-ink-muted"
         />
         {fieldErrors.problemNote?.[0] ? (
@@ -372,11 +367,7 @@ export function ProspectForm({
             disabled={submitting}
             className="btn-primary min-h-11 rounded-md px-5 text-sm font-medium disabled:opacity-60"
           >
-            {submitting
-              ? "Enregistrement..."
-              : isEditing
-                ? "Enregistrer les modifications"
-                : "Enregistrer le prospect"}
+            {submitting ? "Enregistrement..." : "Enregistrer"}
           </button>
           <Link
             href="/prospects"
@@ -390,7 +381,7 @@ export function ProspectForm({
           confirmingDelete ? (
             <div className="flex items-center gap-2">
               <span className="text-xs font-medium text-danger">
-                Confirmer la suppression ?
+                Supprimer ce prospect ?
               </span>
               <button
                 type="button"
@@ -398,7 +389,7 @@ export function ProspectForm({
                 disabled={deleting}
                 className="min-h-11 rounded-md border border-danger px-3 text-xs font-medium text-danger"
               >
-                {deleting ? "Suppression..." : "Oui, supprimer"}
+                {deleting ? "Suppression..." : "Confirmer"}
               </button>
               <button
                 type="button"

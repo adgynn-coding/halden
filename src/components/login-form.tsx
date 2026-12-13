@@ -23,19 +23,19 @@ export function LoginForm({ canCreateOwner }: { canCreateOwner: boolean }) {
     const trimmedName = name.trim();
 
     if (mode === "signup" && trimmedName.length === 0) {
-      setError("Indiquez votre nom pour créer le compte.");
+      setError("Entrez votre nom.");
       return;
     }
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setError("Indiquez une adresse e-mail valide.");
+      setError("E-mail invalide.");
       return;
     }
     if (mode === "signup" && password.length < 10) {
-      setError("Le mot de passe doit contenir au moins 10 caractères.");
+      setError("10 caractères minimum pour le mot de passe.");
       return;
     }
     if (mode === "signin" && password.length === 0) {
-      setError("Indiquez votre mot de passe.");
+      setError("Entrez votre mot de passe.");
       return;
     }
 
@@ -62,11 +62,10 @@ export function LoginForm({ canCreateOwner }: { canCreateOwner: boolean }) {
         });
         if (result.error) {
           if (result.error.status === 401) {
-            setError("Adresse e-mail ou mot de passe incorrect.");
+            setError("E-mail ou mot de passe incorrect.");
           } else {
             setError(
-              result.error.message ||
-                "Impossible de vous connecter pour le moment.",
+              result.error.message || "Connexion impossible pour le moment.",
             );
           }
           return;
@@ -76,7 +75,7 @@ export function LoginForm({ canCreateOwner }: { canCreateOwner: boolean }) {
       router.replace("/");
       router.refresh();
     } catch {
-      setError("Erreur réseau. Vérifiez votre connexion puis réessayez.");
+      setError("Connexion impossible. Réessayez.");
     } finally {
       setSubmitting(false);
     }
@@ -98,7 +97,7 @@ export function LoginForm({ canCreateOwner }: { canCreateOwner: boolean }) {
                 : "border-transparent text-ink-muted"
             }`}
           >
-            Créer le compte unique
+            Créer le compte
           </button>
           <button
             type="button"
@@ -138,7 +137,7 @@ export function LoginForm({ canCreateOwner }: { canCreateOwner: boolean }) {
 
       <div className="space-y-1.5">
         <label htmlFor="email" className="block text-sm font-medium text-ink">
-          Adresse e-mail
+          E-mail
         </label>
         <input
           id="email"
@@ -193,7 +192,7 @@ export function LoginForm({ canCreateOwner }: { canCreateOwner: boolean }) {
         {submitting
           ? "Chargement..."
           : mode === "signup"
-            ? "Créer mon accès Halden"
+            ? "Créer le compte"
             : "Se connecter"}
       </button>
     </form>

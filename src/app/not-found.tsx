@@ -7,8 +7,8 @@ export default function NotFound() {
         <h1 className="font-display text-2xl font-bold text-ink">
           Page introuvable
         </h1>
-        <p className="mt-2 text-sm text-ink-secondary">
-          La ressource demandée n&apos;existe pas ou a été supprimée.
+        <p className="mt-1.5 text-sm text-ink-secondary">
+          Cette page n&apos;existe pas ou a été supprimée.
         </p>
         <div className="mt-5">
           <Link

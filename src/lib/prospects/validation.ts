@@ -8,19 +8,18 @@ export const prospectInputSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Le nom du prospect est obligatoire.")
-    .max(120, "Le nom ne doit pas dépasser 120 caractères."),
+    .min(1, "Nom obligatoire.")
+    .max(120, "120 caractères maximum."),
   phone: z
     .string()
     .trim()
-    .min(1, "Le numéro de téléphone est obligatoire.")
+    .min(1, "Téléphone obligatoire.")
     .transform((value, ctx) => {
       const normalized = normalizeIvoryCoastPhone(value);
       if (!normalized) {
         ctx.addIssue({
           code: "custom",
-          message:
-            "Numéro ivoirien invalide. Indiquez 10 chiffres (ex. 07 01 02 03 04 ou +225 07 01 02 03 04).",
+          message: "Numéro ivoirien à 10 chiffres requis (ex. 07 01 02 03 04).",
         });
         return z.NEVER;
       }
@@ -29,18 +28,18 @@ export const prospectInputSchema = z.object({
   businessType: z
     .string()
     .trim()
-    .min(1, "Le type d'activité est obligatoire.")
-    .max(100, "Le type d'activité ne doit pas dépasser 100 caractères."),
+    .min(1, "Activité obligatoire.")
+    .max(100, "100 caractères maximum."),
   channel: z.enum(CHANNELS, {
-    message: "Choisissez un canal valide.",
+    message: "Canal invalide.",
   }),
   status: z.enum(STATUSES, {
-    message: "Choisissez un statut valide.",
+    message: "Statut invalide.",
   }),
   problemNote: z
     .string()
     .trim()
-    .max(1000, "La note ne doit pas dépasser 1000 caractères.")
+    .max(1000, "1000 caractères maximum.")
     .optional()
     .default(""),
   followUpDate: z
@@ -51,7 +50,7 @@ export const prospectInputSchema = z.object({
     .transform((value) => (value && value.length > 0 ? value : null))
     .refine(
       (value) => value === null || ISO_DATE_REGEX.test(value),
-      "Format de date invalide (AAAA-MM-JJ attendu).",
+      "Date invalide.",
     ),
 });
 

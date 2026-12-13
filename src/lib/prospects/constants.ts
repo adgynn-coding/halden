@@ -14,7 +14,7 @@ export const STATUSES = [...FUNNEL_STAGES, "lost"] as const;
 export type ProspectStatus = (typeof STATUSES)[number];
 
 export const CHANNEL_LABELS: Record<Channel, string> = {
-  visit: "Visite terrain",
+  visit: "Visite",
   call: "Appel",
   whatsapp: "WhatsApp",
 };

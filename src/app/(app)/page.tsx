@@ -44,9 +44,7 @@ export default async function FollowUpTodayPage() {
         className="grid grid-cols-2 border-y border-hairline"
       >
         <div className="py-5 pr-4">
-          <p className="text-xs font-medium text-ink-muted">
-            Prévues aujourd&apos;hui
-          </p>
+          <p className="text-xs font-medium text-ink-muted">Aujourd&apos;hui</p>
           <p className="tabular-nums mt-1 font-display text-3xl font-bold text-ink">
             {dueTodayCount}
           </p>
@@ -66,24 +64,23 @@ export default async function FollowUpTodayPage() {
       {dueProspects.length === 0 ? (
         <section className="border-b border-hairline pb-10">
           <h2 className="font-display text-lg font-bold text-ink">
-            Aucune relance en attente pour le {formatFrenchDate(today)}
+            Aucune relance pour le {formatFrenchDate(today)}
           </h2>
-          <p className="mt-2 max-w-lg text-sm text-ink-secondary">
-            Ajoutez un nouveau prospect ou vérifiez vos contacts enregistrés
-            pour planifier vos prochains rappels.
+          <p className="mt-1.5 text-sm text-ink-secondary">
+            Ajoutez un prospect ou planifiez une date depuis votre liste.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/prospects/new"
               className="btn-primary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
             >
-              Ajouter un prospect
+              Nouveau prospect
             </Link>
             <Link
               href="/prospects"
               className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
             >
-              Voir tous les prospects
+              Voir les prospects
             </Link>
           </div>
         </section>
@@ -146,7 +143,7 @@ export default async function FollowUpTodayPage() {
                       className="btn-secondary inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md px-3.5 text-sm font-medium sm:flex-none"
                     >
                       <IconPencil size={18} stroke={1.5} aria-hidden="true" />
-                      <span>Mettre à jour</span>
+                      <span>Modifier</span>
                     </Link>
                   </div>
                 </li>

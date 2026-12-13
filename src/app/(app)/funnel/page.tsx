@@ -9,20 +9,18 @@ export default async function FunnelPage() {
   return (
     <section className="max-w-xl border-y border-hairline py-8">
       <h2 className="font-display text-lg font-bold text-ink">
-        Compteurs du funnel prévus en Phase 3
+        Funnel disponible en Phase 3
       </h2>
-      <p className="mt-2 text-sm text-ink-secondary">
-        Les étapes cumulées (Contacté, A répondu, Problème discuté, Démo, Vendu)
-        calculées à partir de <code className="text-ink">highest_stage</code>{" "}
-        seront activées dans la prochaine phase, juste après la validation du
-        CRUD et de la normalisation des numéros.
+      <p className="mt-1.5 text-sm text-ink-secondary">
+        Les compteurs par étape (Contacté à Vendu) seront activés à l&apos;étape
+        suivante.
       </p>
       <div className="mt-5">
         <Link
           href="/prospects"
           className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
         >
-          Retour aux prospects
+          Voir les prospects
         </Link>
       </div>
     </section>

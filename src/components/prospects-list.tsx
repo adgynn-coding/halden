@@ -43,20 +43,19 @@ export function ProspectsList({
 
   if (prospects.length === 0) {
     return (
-      <section className="border-y border-hairline py-12">
+      <section className="border-y border-hairline py-10">
         <h2 className="font-display text-lg font-bold text-ink">
-          Aucun prospect enregistré
+          Aucun prospect
         </h2>
-        <p className="mt-2 max-w-md text-sm text-ink-secondary">
-          Ajoutez votre premier contact terrain ou téléphonique pour suivre vos
-          relances et votre taux de conversion.
+        <p className="mt-1.5 text-sm text-ink-secondary">
+          Ajoutez votre premier contact pour suivre vos relances.
         </p>
         <div className="mt-5">
           <Link
             href="/prospects/new"
             className="btn-primary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
           >
-            Ajouter un prospect
+            Nouveau prospect
           </Link>
         </div>
       </section>
@@ -84,7 +83,7 @@ export function ProspectsList({
             enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher par nom, numéro ou activité..."
+            placeholder="Rechercher (nom, numéro, activité)"
             className="min-h-11 w-full rounded-md border border-hairline bg-subtle pl-10 pr-3 text-ink placeholder:text-ink-muted"
           />
         </div>
@@ -130,7 +129,7 @@ export function ProspectsList({
 
       {filtered.length === 0 ? (
         <p className="py-8 text-sm text-ink-secondary">
-          Aucun prospect ne correspond à ces filtres.
+          Aucun résultat pour ces filtres.
         </p>
       ) : (
         <>

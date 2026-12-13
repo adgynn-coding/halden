@@ -16,7 +16,7 @@ import { ThemeToggle } from "./theme-toggle";
 const NAV_ITEMS = [
   {
     href: "/",
-    label: "Relances du jour",
+    label: "Relances",
     shortLabel: "Relances",
     icon: IconCalendarClock,
   },
@@ -40,11 +40,11 @@ function isRouteActive(pathname: string, href: string): boolean {
 }
 
 function getHeaderTitle(pathname: string): string {
-  if (pathname === "/") return "Relances du jour";
+  if (pathname === "/") return "Relances";
   if (pathname === "/prospects/new") return "Nouveau prospect";
-  if (pathname.startsWith("/prospects/")) return "Modifier un prospect";
+  if (pathname.startsWith("/prospects/")) return "Fiche prospect";
   if (pathname === "/prospects") return "Prospects";
-  if (pathname === "/funnel") return "Funnel de conversion";
+  if (pathname === "/funnel") return "Funnel";
   return "Halden";
 }
 
@@ -148,7 +148,7 @@ export function AppShell({
                 className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-md px-3.5 text-sm font-medium"
               >
                 <IconPlus size={18} stroke={1.5} aria-hidden="true" />
-                <span className="hidden sm:inline">Ajouter un prospect</span>
+                <span className="hidden sm:inline">Nouveau prospect</span>
                 <span className="sm:hidden">Ajouter</span>
               </Link>
             ) : null}

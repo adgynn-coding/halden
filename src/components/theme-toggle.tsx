@@ -49,7 +49,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
         <IconMoon size={18} stroke={1.5} aria-hidden="true" />
       )}
       {!compact ? (
-        <span>{theme === "dark" ? "Thème clair" : "Thème sombre"}</span>
+        <span>{theme === "dark" ? "Clair" : "Sombre"}</span>
       ) : null}
     </button>
   );
