@@ -50,4 +50,4 @@ Setup instructions and `.env.example` will be added as the Next.js project is sc
 
 Halden is open source so anyone can inspect, self-host, or adapt the codebase to their own workflow. Please avoid submitting pull requests containing real contact data or credentials.
 
-License: to be confirmed (MIT planned).
+Licensed under the [MIT License](./LICENSE).

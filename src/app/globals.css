@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --bg-canvas: #F5F1EA;
+  --bg-subtle: #F8F4EE;
+  --bg-hover: #E4DDCC;
+  --border-hairline: #D7C9B8;
+  --text-primary: #252525;
+  --text-secondary: #443A35;
+  --text-muted: #65584E;
+  --accent: #7D5A44;
+  --accent-hover: #4A342A;
+  --accent-ink: #F5F1EA;
+  --status-danger: #9E3B2B;
+  --status-success: #3D6647;
+  --status-warning: #8A5A1A;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #252525;
+  --bg-subtle: #1D1B1A;
+  --bg-hover: #332E2B;
+  --border-hairline: #443A35;
+  --text-primary: #F5F1EA;
+  --text-secondary: #E4DDCC;
+  --text-muted: #C5B49D;
+  --accent: #C5B49D;
+  --accent-hover: #B2967D;
+  --accent-ink: #252525;
+  --status-danger: #E07A68;
+  --status-success: #7BB588;
+  --status-warning: #D9A45B;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-subtle: var(--bg-subtle);
+  --color-surface-hover: var(--bg-hover);
+  --color-hairline: var(--border-hairline);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--status-danger);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --font-sans: var(--font-satoshi), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-cabinet), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile-native control ergonomics */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Visible keyboard focus across light & dark themes */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tactile press feedback */
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  transition: background-color 140ms ease-out, transform 100ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+  }
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  transition: background-color 140ms ease-out, transform 100ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+  }
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.row-interactive {
+  transition: background-color 120ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row-interactive:hover {
+    background-color: var(--bg-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
