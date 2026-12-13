@@ -1,0 +1,37 @@
+# Private agent instructions & design references (do not publish to open-source repo)
+HALDEN_AGENTS.md
+FRONTEND_ENGINEERING_TEAM.md
+inspi_ui/
+
+# Environment variables & secrets (keep .env.example as a safe template)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Dependencies
+node_modules/
+
+# Next.js & Cloudflare OpenNext / Wrangler
+.next/
+out/
+.open-next/
+.wrangler/
+next-env.d.ts
+
+# TypeScript & test artifacts
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
