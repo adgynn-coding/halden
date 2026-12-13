@@ -1,5 +1,5 @@
-const STATIC_CACHE = "halden-static-v2";
-const PAGE_CACHE = "halden-pages-v2";
+const STATIC_CACHE = "halden-static-v3";
+const PAGE_CACHE = "halden-pages-v3";
 
 const PRECACHE_URLS = [
   "/icons/halden.svg",
@@ -35,10 +35,66 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "HALDEN_CLEAR_CACHES") {
-    event.waitUntil(
-      caches.delete(PAGE_CACHE).catch(() => undefined),
-    );
+    event.waitUntil(caches.delete(PAGE_CACHE).catch(() => undefined));
   }
+});
+
+// Web Push: display incoming follow-up reminders on desktop and mobile PWA
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "Halden",
+    body: "Vous avez des relances à consulter.",
+    url: "/",
+    tag: "halden-notification",
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = {
+        title: parsed.title || payload.title,
+        body: parsed.body || payload.body,
+        url: parsed.url || "/",
+        tag: parsed.tag || payload.tag,
+      };
+    } catch {
+      const text = event.data.text();
+      if (text) payload.body = text;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: "/icons/halden-192.png",
+      badge: "/icons/halden-192.png",
+      tag: payload.tag,
+      data: { url: payload.url },
+    }),
+  );
+});
+
+// Focus an open Halden window or open a new one when the user taps a notification
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl =
+    (event.notification.data && event.notification.data.url) || "/";
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if (client.url.startsWith(self.location.origin) && "focus" in client) {
+            if ("navigate" in client) {
+              return client.navigate(targetUrl).then(() => client.focus());
+            }
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(targetUrl);
+      }),
+  );
 });
 
 self.addEventListener("fetch", (event) => {

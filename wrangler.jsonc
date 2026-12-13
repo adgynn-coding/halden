@@ -1,12 +1,15 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "halden",
-  "main": ".open-next/worker.js",
+  "main": "./worker.mjs",
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
+  },
+  "triggers": {
+    "crons": ["0 8 * * *", "0 14 * * *"]
   },
   "vars": {
     "ALLOW_SIGNUP": "false"

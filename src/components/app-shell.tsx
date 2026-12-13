@@ -14,6 +14,10 @@ import { authClient } from "@/lib/auth-client";
 import { clearOfflineData } from "@/lib/offline/store";
 import { HaldenLogo } from "./halden-logo";
 import { OfflineStatusBar } from "./offline-status-bar";
+import {
+  PushNotificationsButton,
+  PushNotificationsPanel,
+} from "./push-notifications-control";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
@@ -62,6 +66,8 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [pushPanelOpen, setPushPanelOpen] = useState(false);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -145,6 +151,11 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2">
+            <PushNotificationsButton
+              open={pushPanelOpen}
+              onToggle={() => setPushPanelOpen((prev) => !prev)}
+              subscribed={pushSubscribed}
+            />
             <div className="lg:hidden">
               <ThemeToggle compact />
             </div>
@@ -160,6 +171,12 @@ export function AppShell({
             ) : null}
           </div>
         </header>
+
+        <PushNotificationsPanel
+          open={pushPanelOpen}
+          onClose={() => setPushPanelOpen(false)}
+          onSubscriptionChange={setPushSubscribed}
+        />
 
         <OfflineStatusBar />
 
