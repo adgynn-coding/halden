@@ -1,4 +1,5 @@
 import { count } from "drizzle-orm";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { user } from "@/db/schema";
@@ -29,10 +30,13 @@ export default async function LoginPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">
       <header className="flex h-[60px] items-center justify-between border-b border-hairline px-4 lg:px-8">
-        <span className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-ink"
+        >
           <HaldenLogo size={22} />
           <span>Halden</span>
-        </span>
+        </Link>
         <ThemeToggle compact />
       </header>
 

@@ -1,15 +1,22 @@
 import { and, asc, eq, lte, notInArray } from "drizzle-orm";
+import { AppShell } from "@/components/app-shell";
 import { FollowUpsList } from "@/components/follow-ups-list";
+import { LandingPage } from "@/components/landing-page";
 import { getDb } from "@/db";
 import { prospects } from "@/db/schema";
-import { requireSession } from "@/lib/auth-session";
+import { getSession } from "@/lib/auth-session";
 import { getTodayAbidjan } from "@/lib/dates";
 import type { CachedProspect } from "@/lib/offline/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function FollowUpTodayPage() {
-  const session = await requireSession();
+export default async function HomePage() {
+  const session = await getSession();
+
+  if (!session) {
+    return <LandingPage isSignedIn={false} />;
+  }
+
   const today = getTodayAbidjan();
   const db = getDb();
 
@@ -31,5 +38,9 @@ export default async function FollowUpTodayPage() {
     updatedAt: r.updatedAt.toISOString(),
   }));
 
-  return <FollowUpsList initialProspects={serialized} todayAbidjan={today} />;
+  return (
+    <AppShell userName={session.user.name}>
+      <FollowUpsList initialProspects={serialized} todayAbidjan={today} />
+    </AppShell>
+  );
 }
