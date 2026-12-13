@@ -55,3 +55,27 @@ export const prospectInputSchema = z.object({
 });
 
 export type ProspectInput = z.infer<typeof prospectInputSchema>;
+
+export const quickFollowUpUpdateSchema = z
+  .object({
+    status: z.enum(STATUSES, { message: "Statut invalide." }).optional(),
+    followUpDate: z
+      .string()
+      .trim()
+      .optional()
+      .nullable()
+      .transform((value) =>
+        value === undefined ? undefined : value && value.length > 0 ? value : null,
+      )
+      .refine(
+        (value) =>
+          value === undefined || value === null || ISO_DATE_REGEX.test(value),
+        "Date invalide.",
+      ),
+  })
+  .refine(
+    (data) => data.status !== undefined || data.followUpDate !== undefined,
+    "Aucune modification fournie.",
+  );
+
+export type QuickFollowUpUpdate = z.infer<typeof quickFollowUpUpdateSchema>;

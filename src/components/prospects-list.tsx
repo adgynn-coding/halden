@@ -1,6 +1,11 @@
 "use client";
 
-import { IconBrandWhatsapp, IconPencil, IconSearch } from "@tabler/icons-react";
+import {
+  IconBrandWhatsapp,
+  IconPencil,
+  IconSearch,
+  IconUpload,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ProspectRow } from "@/db/schema";
@@ -50,12 +55,19 @@ export function ProspectsList({
         <p className="mt-1.5 text-sm text-ink-secondary">
           Ajoutez votre premier contact pour suivre vos relances.
         </p>
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/prospects/new"
             className="btn-primary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
           >
             Nouveau prospect
+          </Link>
+          <Link
+            href="/prospects/import"
+            className="btn-secondary inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-sm font-medium"
+          >
+            <IconUpload size={18} stroke={1.5} aria-hidden="true" />
+            <span>Importer CSV</span>
           </Link>
         </div>
       </section>
@@ -66,7 +78,7 @@ export function ProspectsList({
     <div className="space-y-6">
       {/* Filter bar */}
       <div className="grid grid-cols-1 gap-3 border-b border-hairline pb-5 md:grid-cols-12">
-        <div className="relative md:col-span-6">
+        <div className="relative md:col-span-5">
           <IconSearch
             size={18}
             stroke={1.5}
@@ -107,7 +119,7 @@ export function ProspectsList({
           </select>
         </div>
 
-        <div className="md:col-span-3">
+        <div className="md:col-span-2">
           <label htmlFor="channel-filter" className="sr-only">
             Filtrer par canal
           </label>
@@ -124,6 +136,16 @@ export function ProspectsList({
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="md:col-span-2">
+          <Link
+            href="/prospects/import"
+            className="btn-secondary inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium"
+          >
+            <IconUpload size={18} stroke={1.5} aria-hidden="true" />
+            <span>Importer CSV</span>
+          </Link>
         </div>
       </div>
 

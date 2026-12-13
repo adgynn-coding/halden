@@ -42,6 +42,7 @@ function isRouteActive(pathname: string, href: string): boolean {
 function getHeaderTitle(pathname: string): string {
   if (pathname === "/") return "Relances";
   if (pathname === "/prospects/new") return "Nouveau prospect";
+  if (pathname === "/prospects/import") return "Importer CSV";
   if (pathname.startsWith("/prospects/")) return "Fiche prospect";
   if (pathname === "/prospects") return "Prospects";
   if (pathname === "/funnel") return "Funnel";

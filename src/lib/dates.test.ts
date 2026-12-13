@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getTodayAbidjan, isFollowUpDue, isFollowUpOverdue } from "./dates";
+import {
+  addDaysToIsoDate,
+  getTodayAbidjan,
+  isFollowUpDue,
+  isFollowUpOverdue,
+} from "./dates";
 
 describe("Africa/Abidjan follow-up date helpers", () => {
   it("formats today in YYYY-MM-DD using Africa/Abidjan timezone", () => {
@@ -20,5 +25,11 @@ describe("Africa/Abidjan follow-up date helpers", () => {
     expect(isFollowUpOverdue("2026-12-14", today)).toBe(false);
 
     expect(isFollowUpDue(null, today)).toBe(false);
+  });
+
+  it("adds calendar days cleanly across month and year boundaries", () => {
+    expect(addDaysToIsoDate("2026-12-13", 1)).toBe("2026-12-14");
+    expect(addDaysToIsoDate("2026-12-13", 3)).toBe("2026-12-16");
+    expect(addDaysToIsoDate("2026-12-30", 3)).toBe("2027-01-02");
   });
 });
