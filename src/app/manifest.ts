@@ -11,17 +11,23 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "portrait-primary",
     background_color: "#F5F1EA",
-    theme_color: "#4A342A",
+    theme_color: "#7D5A44",
     lang: "fr",
     icons: [
       {
-        src: "/icons/icon-192.png",
+        src: "/icons/halden-192.png",
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-512.png",
+        src: "/icons/halden-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/halden-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

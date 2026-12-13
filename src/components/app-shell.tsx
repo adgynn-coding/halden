@@ -12,6 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { clearOfflineData } from "@/lib/offline/store";
+import { HaldenLogo } from "./halden-logo";
 import { OfflineStatusBar } from "./offline-status-bar";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -84,9 +85,10 @@ export function AppShell({
         <div className="flex h-[60px] items-center border-b border-hairline px-5">
           <Link
             href="/"
-            className="font-display text-xl font-bold tracking-tight text-ink"
+            className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-ink"
           >
-            Halden
+            <HaldenLogo size={22} />
+            <span>Halden</span>
           </Link>
         </div>
 

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { user } from "@/db/schema";
 import { getSession } from "@/lib/auth-session";
+import { HaldenLogo } from "@/components/halden-logo";
 import { LoginForm } from "@/components/login-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -28,8 +29,9 @@ export default async function LoginPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">
       <header className="flex h-[60px] items-center justify-between border-b border-hairline px-4 lg:px-8">
-        <span className="font-display text-xl font-bold tracking-tight">
-          Halden
+        <span className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
+          <HaldenLogo size={22} />
+          <span>Halden</span>
         </span>
         <ThemeToggle compact />
       </header>

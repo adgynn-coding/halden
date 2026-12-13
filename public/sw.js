@@ -1,9 +1,11 @@
-const STATIC_CACHE = "halden-static-v1";
-const PAGE_CACHE = "halden-pages-v1";
+const STATIC_CACHE = "halden-static-v2";
+const PAGE_CACHE = "halden-pages-v2";
 
 const PRECACHE_URLS = [
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
+  "/icons/halden.svg",
+  "/icons/halden-180.png",
+  "/icons/halden-192.png",
+  "/icons/halden-512.png",
   "/manifest.webmanifest",
 ];
 
@@ -55,8 +57,7 @@ self.addEventListener("fetch", (event) => {
   const isStaticAsset =
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
-    url.pathname === "/manifest.webmanifest" ||
-    url.pathname === "/icon.svg";
+    url.pathname === "/manifest.webmanifest";
 
   if (isStaticAsset) {
     event.respondWith(

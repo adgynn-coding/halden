@@ -30,13 +30,18 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "default",
     title: "Halden",
+    startupImage: [{ url: "/icons/halden-512.png" }],
   },
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/halden.svg", type: "image/svg+xml" },
+      { url: "/icons/halden-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/halden-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    shortcut: [{ url: "/icons/halden-192.png", type: "image/png" }],
+    apple: [
+      { url: "/icons/halden-180.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
