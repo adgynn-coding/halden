@@ -40,42 +40,42 @@ const FICTIONAL_FUNNEL_PREVIEW = [
 
 const FEATURES = [
   {
-    title: "Saisie rapide et numéros ivoiriens normalisés",
+    title: "Numéros ivoiriens normalisés",
     description:
-      "Enregistrez un prospect sur le terrain depuis votre téléphone. Halden convertit automatiquement les formats locaux et +225 en 10 chiffres et prévient en cas de doublon.",
+      "Saisie rapide sur mobile. Les formats locaux et +225 sont ramenés à 10 chiffres avec alerte doublon.",
   },
   {
-    title: "Relances du jour et ouverture directe WhatsApp",
+    title: "Relances du jour sur WhatsApp",
     description:
-      "Retrouvez chaque matin les contacts à rappeler selon le fuseau Africa/Abidjan, lancez la discussion sur WhatsApp en un geste et décalez la date à +1j, +3j ou +7j.",
+      "Liste quotidienne à l'heure d'Abidjan, ouverture directe sur WhatsApp et report en un clic (+1j, +3j, +7j).",
   },
   {
-    title: "Funnel cumulatif par étape réellement atteinte",
+    title: "Funnel par étape atteinte",
     description:
-      "Suivez le passage de Contacté à Vendu. Les prospects marqués Perdu restent comptés dans chaque étape franchie afin de repérer exactement où la conversion chute.",
+      "Suivi cumulé de Contacté à Vendu. Les contacts Perdu restent comptés dans les étapes déjà franchies.",
   },
   {
-    title: "Mode hors-ligne PWA et rappels push",
+    title: "Hors-ligne et rappels push",
     description:
-      "Consultez vos fiches en cache et enregistrez vos modifications sans connexion via une file locale IndexedDB, avec rappels automatiques à 8h et 14h sur PC et mobile.",
+      "Lecture en cache, file locale IndexedDB hors connexion et rappels automatiques à 8h et 14h.",
   },
 ] as const;
 
 const WORKFLOW_STEPS = [
   {
-    title: "Enregistrer chaque contact dès la sortie d'échange",
+    title: "Enregistrer le contact",
     description:
-      "Indiquez le nom, le numéro, l'activité, le canal (visite, appel ou WhatsApp), le problème évoqué et la prochaine date de relance.",
+      "Nom, numéro, activité, canal, problème évoqué et date de relance.",
   },
   {
-    title: "Traiter la liste Relances chaque matin",
+    title: "Traiter les relances du jour",
     description:
-      "Ouvrez Halden sur votre téléphone ou votre ordinateur, contactez les prospects du jour sur WhatsApp puis mettez à jour le statut et la nouvelle échéance en un clic.",
+      "Ouvrez WhatsApp manuellement, mettez à jour le statut et décalez la prochaine date.",
   },
   {
-    title: "Lire le Funnel pour ajuster votre approche",
+    title: "Corriger ce qui bloque",
     description:
-      "Comparez le nombre de contacts passés d'une étape à la suivante et concentrez vos efforts sur la transition qui perd le plus de prospects.",
+      "Repérez dans le Funnel l'étape où vous perdez le plus de prospects.",
   },
 ] as const;
 
@@ -132,17 +132,15 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
       <main className="flex-1">
         {/* Hero */}
         <section className="mx-auto max-w-[1120px] px-4 pb-16 pt-12 lg:px-8 lg:pb-24 lg:pt-20">
-          <div className="max-w-3xl space-y-5">
+          <div className="max-w-2xl space-y-5">
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
-              Suivez vos prospects sur le terrain et ne ratez plus une relance
-              WhatsApp.
+              Suivez vos prospects et vos relances WhatsApp.
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
-              Halden est une application web installable, open source et
-              auto-hébergée pour enregistrer vos contacts, organiser vos rappels
-              du jour et voir à quelle étape vos prospects décrochent.
+            <p className="max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+              PWA open source et auto-hébergée pour enregistrer vos contacts,
+              traiter vos relances du jour et lire votre funnel.
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href={primaryHref}
                 className="btn-primary inline-flex min-h-11 items-center rounded-md px-5 text-sm font-medium"
@@ -153,12 +151,12 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
                 href="#fonctionnalites"
                 className="btn-secondary inline-flex min-h-11 items-center rounded-md px-5 text-sm font-medium"
               >
-                Découvrir les écrans
+                Voir les écrans
               </a>
             </div>
           </div>
 
-          {/* Flat 1px-hairline authentic product preview (labeled fictional) */}
+          {/* Flat 1px-hairline product preview (labeled fictional) */}
           <div
             aria-label="Aperçu de l'interface Halden avec données fictives"
             className="mt-12 border border-hairline bg-subtle lg:mt-16"
@@ -171,12 +169,11 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
                 </span>
               </div>
               <span className="text-xs text-ink-muted">
-                Aperçu avec données fictives
+                Aperçu fictif
               </span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Left side: Relances preview */}
               <div className="lg:col-span-8 lg:border-r lg:border-hairline">
                 <div className="grid grid-cols-2 border-b border-hairline px-4 sm:px-6">
                   <div className="py-4 pr-4">
@@ -241,13 +238,12 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
                 </ul>
               </div>
 
-              {/* Right side: Funnel preview */}
               <div className="border-t border-hairline px-4 py-5 sm:px-6 lg:col-span-4 lg:border-t-0">
                 <p className="font-display text-sm font-bold text-ink">
-                  Funnel (exemple fictif)
+                  Funnel (fictif)
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Compteurs cumulés par étape atteinte.
+                  Passage cumulé par étape.
                 </p>
 
                 <ul className="mt-5 space-y-4">
@@ -275,32 +271,30 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
           </div>
         </section>
 
-        {/* Features section — 2x2 flat hairline grid */}
+        {/* Features — 2x2 flat hairline grid */}
         <section
           id="fonctionnalites"
           className="border-t border-hairline bg-subtle"
         >
           <div className="mx-auto max-w-[1120px] px-4 py-16 lg:px-8 lg:py-24">
-            <div className="max-w-2xl space-y-2">
+            <div className="max-w-xl space-y-1.5">
               <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-                Ce que fait Halden au quotidien
+                Fonctionnalités
               </h2>
               <p className="text-sm text-ink-secondary sm:text-base">
-                Quatre fonctions utiles sur le terrain, sans surcharge ni
-                automatisation intrusive.
+                Quatre outils pour le terrain, sans surcharge.
               </p>
             </div>
 
             <div className="mt-10 grid grid-cols-1 border-t border-hairline md:grid-cols-2">
               {FEATURES.map((feature, idx) => {
                 const isRightCol = idx % 2 === 1;
-                const isSecondRow = idx >= 2;
                 return (
                   <article
                     key={feature.title}
                     className={`border-b border-hairline py-7 ${
                       isRightCol ? "md:border-l md:pl-8" : "md:pr-8"
-                    } ${isSecondRow ? "" : ""}`}
+                    }`}
                   >
                     <h3 className="font-display text-lg font-bold text-ink">
                       {feature.title}
@@ -315,26 +309,26 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
           </div>
         </section>
 
-        {/* How it works — editorial 2-column hairline stack */}
+        {/* Workflow */}
         <section id="fonctionnement" className="border-t border-hairline">
           <div className="mx-auto grid max-w-[1120px] grid-cols-1 gap-10 px-4 py-16 lg:grid-cols-12 lg:px-8 lg:py-24">
-            <div className="space-y-3 lg:col-span-5">
+            <div className="space-y-2 lg:col-span-5">
               <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-                Comment s&apos;utilise Halden
+                Fonctionnement
               </h2>
               <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
-                Un flux pensé pour tenir en une main sur téléphone après une
-                visite ou un appel, puis se lire sur grand écran le soir.
+                Conçu pour le téléphone après chaque échange et lisible sur
+                ordinateur le soir.
               </p>
             </div>
 
             <ol className="divide-y divide-hairline border-y border-hairline lg:col-span-7">
               {WORKFLOW_STEPS.map((step) => (
-                <li key={step.title} className="py-6">
+                <li key={step.title} className="py-5">
                   <h3 className="font-display text-base font-bold text-ink">
                     {step.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                  <p className="mt-1 text-sm text-ink-secondary">
                     {step.description}
                   </p>
                 </li>
@@ -343,19 +337,12 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
           </div>
         </section>
 
-        {/* FAQ section */}
+        {/* FAQ */}
         <section id="faq" className="border-t border-hairline bg-subtle">
           <div className="mx-auto max-w-[1120px] px-4 py-16 lg:px-8 lg:py-24">
-            <div className="max-w-2xl space-y-2 pb-8">
-              <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-                Questions fréquentes
-              </h2>
-              <p className="text-sm text-ink-secondary sm:text-base">
-                Réponses directes sur le fonctionnement, le mode hors-ligne et
-                la confidentialité de vos données.
-              </p>
-            </div>
-
+            <h2 className="pb-8 font-display text-2xl font-bold text-ink sm:text-3xl">
+              Questions fréquentes
+            </h2>
             <LandingFaq />
           </div>
         </section>
@@ -363,13 +350,12 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
         {/* Closing CTA */}
         <section className="border-t border-hairline">
           <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-6 px-4 py-16 sm:flex-row sm:items-center lg:px-8 lg:py-20">
-            <div className="max-w-xl space-y-2">
+            <div className="space-y-1.5">
               <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-                Accédez à votre espace Halden
+                Accéder à Halden
               </h2>
               <p className="text-sm text-ink-secondary sm:text-base">
-                Connectez-vous pour enregistrer vos contacts du jour et suivre
-                vos relances sur mobile comme sur ordinateur.
+                Ouvrez votre espace pour enregistrer vos contacts du jour.
               </p>
             </div>
             <Link
@@ -382,17 +368,29 @@ export function LandingPage({ isSignedIn = false }: { isSignedIn?: boolean }) {
         </section>
       </main>
 
-      {/* Footer */}
+      {/* Footer with CGU & RGPD links */}
       <footer className="border-t border-hairline bg-subtle">
-        <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-3 px-4 py-6 text-xs text-ink-muted sm:flex-row sm:items-center lg:px-8">
+        <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-4 px-4 py-6 text-xs text-ink-muted sm:flex-row sm:items-center lg:px-8">
           <div className="inline-flex items-center gap-2 font-medium text-ink">
             <HaldenLogo size={16} />
             <span>Halden</span>
           </div>
-          <p>
-            Application open source sous licence MIT, conçue pour
-            l&apos;auto-hébergement.
-          </p>
+
+          <nav
+            aria-label="Liens légaux"
+            className="flex flex-wrap items-center gap-5 text-ink-secondary"
+          >
+            <Link href="/cgu" className="py-1 underline-offset-4 hover:underline">
+              CGU
+            </Link>
+            <Link
+              href="/confidentialite"
+              className="py-1 underline-offset-4 hover:underline"
+            >
+              Confidentialité et RGPD
+            </Link>
+            <span className="text-ink-muted">Licence MIT</span>
+          </nav>
         </div>
       </footer>
     </div>

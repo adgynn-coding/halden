@@ -94,6 +94,11 @@ button,
   -webkit-user-select: none;
 }
 
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
 @media (pointer: coarse) {
   input,
   textarea,

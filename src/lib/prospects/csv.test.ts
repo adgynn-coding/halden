@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseProspectsCsv } from "./csv";
+import { CHANNEL_LABELS, STATUS_LABELS } from "./constants";
+import { parseProspectsCsv, serializeProspectsCsv } from "./csv";
 
 describe("parseProspectsCsv", () => {
   it("parses French semicolon CSV with DD/MM/YYYY dates and quoted fields", () => {
@@ -51,5 +52,28 @@ describe("parseProspectsCsv", () => {
     const result = parseProspectsCsv("Activité,Canal\nSalon,Visite");
     expect(result.rows).toEqual([]);
     expect(result.errors).toHaveLength(1);
+  });
+
+  it("exports CSV with semicolon quoting and formula-injection neutralization", () => {
+    const csv = serializeProspectsCsv(
+      [
+        {
+          name: "=HYPERLINK(\"http://evil\")",
+          phone: "0701020304",
+          businessType: "Salon; Cocody",
+          channel: "visit",
+          status: "lost",
+          highestStage: "demo",
+          problemNote: "Note \"test\"",
+          followUpDate: "2026-12-20",
+        },
+      ],
+      { channels: CHANNEL_LABELS, statuses: STATUS_LABELS },
+    );
+
+    expect(csv.startsWith("\uFEFFNom;Téléphone;")).toBe(true);
+    expect(csv).toContain("\"'=HYPERLINK(\"\"http://evil\"\")\"");
+    expect(csv).toContain("\"Salon; Cocody\"");
+    expect(csv).toContain(";Perdu;Démo;");
   });
 });

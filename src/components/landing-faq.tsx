@@ -7,27 +7,27 @@ const FAQ_ITEMS = [
   {
     question: "Halden envoie-t-il des messages WhatsApp automatiquement ?",
     answer:
-      "Non. Halden ouvre directement le lien officiel wa.me/225 vers votre application WhatsApp. Vous rédigez et envoyez vous-même chaque message.",
+      "Non. Halden ouvre le lien wa.me/225 dans WhatsApp. Vous rédigez et envoyez chaque message vous-même.",
   },
   {
-    question: "Mes contacts de prospection sont-ils visibles par d'autres personnes ?",
+    question: "Mes contacts sont-ils publics ?",
     answer:
-      "Non. Le code source est public sous licence MIT pour permettre l'auto-hébergement, mais votre base Neon et votre compte restent privés. L'inscription publique est fermée par défaut.",
+      "Non. Le code est open source sous licence MIT, mais votre base Neon et votre compte restent privés. L'inscription publique est fermée par défaut.",
   },
   {
-    question: "L'application fonctionne-t-elle sans connexion internet ?",
+    question: "Puis-je utiliser Halden hors connexion ?",
     answer:
-      "Oui. Une fois installée en PWA, vos prospects restent consultables en cache et vos créations ou reports de relance s'enregistrent dans une file locale IndexedDB, puis se synchronisent dès le retour du réseau.",
+      "Oui. Vos prospects restent lisibles en cache et vos ajouts ou reports s'enregistrent en local, puis se synchronisent dès le retour du réseau.",
   },
   {
-    question: "Comment recevoir les rappels sur téléphone et ordinateur ?",
+    question: "Comment activer les rappels sur téléphone et ordinateur ?",
     answer:
-      "Après connexion, cliquez sur la cloche en haut à droite pour activer les rappels push (8h et 14h, heure d'Abidjan). Sur iPhone, ajoutez d'abord Halden à l'écran d'accueil depuis Safari.",
+      "Depuis Paramètres, activez les notifications push pour recevoir vos rappels à 8h et 14h (Abidjan). Sur iPhone, ajoutez d'abord Halden à l'écran d'accueil via Safari.",
   },
   {
-    question: "Puis-je importer des prospects déjà suivis dans un tableur ?",
+    question: "Puis-je importer ou exporter un fichier CSV ?",
     answer:
-      "Oui. L'import CSV accepte les fichiers séparés par virgule ou point-virgule, normalise les numéros ivoiriens à 10 chiffres et signale les doublons avant validation.",
+      "Oui. Halden importe les fichiers virgule ou point-virgule avec détection des doublons, et permet l'export complet depuis les paramètres.",
   },
 ] as const;
 

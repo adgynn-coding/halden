@@ -3,21 +3,14 @@
 import {
   IconCalendarClock,
   IconChartFunnel,
-  IconLogout,
   IconPlus,
+  IconSettings,
   IconUsers,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
-import { clearOfflineData } from "@/lib/offline/store";
+import { usePathname } from "next/navigation";
 import { HaldenLogo } from "./halden-logo";
 import { OfflineStatusBar } from "./offline-status-bar";
-import {
-  PushNotificationsButton,
-  PushNotificationsPanel,
-} from "./push-notifications-control";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
@@ -39,6 +32,12 @@ const NAV_ITEMS = [
     shortLabel: "Funnel",
     icon: IconChartFunnel,
   },
+  {
+    href: "/settings",
+    label: "Paramètres",
+    shortLabel: "Paramètres",
+    icon: IconSettings,
+  },
 ] as const;
 
 function isRouteActive(pathname: string, href: string): boolean {
@@ -53,6 +52,7 @@ function getHeaderTitle(pathname: string): string {
   if (pathname.startsWith("/prospects/")) return "Fiche prospect";
   if (pathname === "/prospects") return "Prospects";
   if (pathname === "/funnel") return "Funnel";
+  if (pathname === "/settings") return "Paramètres";
   return "Halden";
 }
 
@@ -64,25 +64,9 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [signingOut, setSigningOut] = useState(false);
-  const [pushPanelOpen, setPushPanelOpen] = useState(false);
-  const [pushSubscribed, setPushSubscribed] = useState(false);
-
-  const handleSignOut = async () => {
-    setSigningOut(true);
-    try {
-      await clearOfflineData();
-      await authClient.signOut();
-      router.replace("/login");
-      router.refresh();
-    } finally {
-      setSigningOut(false);
-    }
-  };
-
   const title = getHeaderTitle(pathname);
-  const showAddButton = pathname !== "/prospects/new";
+  const showAddButton =
+    pathname !== "/prospects/new" && pathname !== "/settings";
 
   return (
     <div className="flex min-h-dvh bg-canvas text-ink">
@@ -125,18 +109,7 @@ export function AppShell({
 
         <div className="space-y-2 border-t border-hairline p-4">
           <p className="truncate px-1 text-xs text-ink-muted">{userName}</p>
-          <div className="flex flex-col gap-2">
-            <ThemeToggle />
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={signingOut}
-              className="btn-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium"
-            >
-              <IconLogout size={18} stroke={1.5} aria-hidden="true" />
-              <span>{signingOut ? "Déconnexion..." : "Déconnexion"}</span>
-            </button>
-          </div>
+          <ThemeToggle />
         </div>
       </aside>
 
@@ -151,11 +124,6 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2">
-            <PushNotificationsButton
-              open={pushPanelOpen}
-              onToggle={() => setPushPanelOpen((prev) => !prev)}
-              subscribed={pushSubscribed}
-            />
             <div className="lg:hidden">
               <ThemeToggle compact />
             </div>
@@ -172,12 +140,6 @@ export function AppShell({
           </div>
         </header>
 
-        <PushNotificationsPanel
-          open={pushPanelOpen}
-          onClose={() => setPushPanelOpen(false)}
-          onSubscriptionChange={setPushSubscribed}
-        />
-
         <OfflineStatusBar />
 
         {/* Content */}
@@ -186,7 +148,7 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Mobile bottom navigation */}
+      {/* Mobile bottom navigation — 4 primary tabs, logout lives safely in Paramètres */}
       <nav
         aria-label="Navigation mobile"
         className="fixed inset-x-0 bottom-0 z-20 flex border-t border-hairline bg-subtle pb-[env(safe-area-inset-bottom)] lg:hidden"
@@ -208,16 +170,6 @@ export function AppShell({
             </Link>
           );
         })}
-        <button
-          type="button"
-          onClick={handleSignOut}
-          disabled={signingOut}
-          aria-label="Se déconnecter"
-          className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-ink-muted"
-        >
-          <IconLogout size={20} stroke={1.5} aria-hidden="true" />
-          <span>Sortir</span>
-        </button>
       </nav>
     </div>
   );

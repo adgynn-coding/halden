@@ -278,3 +278,53 @@ export const SAMPLE_CSV_TEMPLATE = [
   "Atelier Exemple (fictif);07 01 02 03 04;Menuiserie;Visite;Contacté;Suivi commandes papier;2026-12-15",
   "Salon Exemple (fictif);+225 05 12 34 56 78;Coiffure;WhatsApp;A répondu;Rendez-vous oubliés;18/12/2026",
 ].join("\n");
+
+export type ExportableProspect = {
+  name: string;
+  phone: string;
+  businessType: string;
+  channel: string;
+  status: string;
+  highestStage: string;
+  problemNote: string;
+  followUpDate: string | null;
+};
+
+function escapeCsvCell(raw: string): string {
+  // Neutralize spreadsheet formula injection (=, +, -, @ at start of cell)
+  const safe = /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
+  if (/[;"\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+/**
+ * Serializes prospects into a semicolon-delimited UTF-8 CSV (Excel/Sheets friendly)
+ * with formula-injection protection.
+ */
+export function serializeProspectsCsv(
+  rows: readonly ExportableProspect[],
+  labels: {
+    channels: Record<string, string>;
+    statuses: Record<string, string>;
+  },
+): string {
+  const header =
+    "Nom;Téléphone;Activité;Canal;Statut;Étape max;Problème évoqué;Relance";
+  const lines = rows.map((r) =>
+    [
+      r.name,
+      r.phone,
+      r.businessType,
+      labels.channels[r.channel] ?? r.channel,
+      labels.statuses[r.status] ?? r.status,
+      labels.statuses[r.highestStage] ?? r.highestStage,
+      r.problemNote,
+      r.followUpDate ?? "",
+    ]
+      .map(escapeCsvCell)
+      .join(";"),
+  );
+  return `\uFEFF${[header, ...lines].join("\r\n")}`;
+}
