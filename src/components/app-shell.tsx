@@ -11,6 +11,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { clearOfflineData } from "@/lib/offline/store";
+import { OfflineStatusBar } from "./offline-status-bar";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
@@ -63,6 +65,7 @@ export function AppShell({
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
+      await clearOfflineData();
       await authClient.signOut();
       router.replace("/login");
       router.refresh();
@@ -155,6 +158,8 @@ export function AppShell({
             ) : null}
           </div>
         </header>
+
+        <OfflineStatusBar />
 
         {/* Content */}
         <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-12 lg:pt-8">

@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { prospects } from "@/db/schema";
 import { requireSession } from "@/lib/auth-session";
 import { getTodayAbidjan } from "@/lib/dates";
+import type { CachedProspect } from "@/lib/offline/types";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,11 @@ export default async function FollowUpTodayPage() {
     )
     .orderBy(asc(prospects.followUpDate), asc(prospects.name));
 
-  return (
-    <FollowUpsList initialProspects={dueProspects} todayAbidjan={today} />
-  );
+  const serialized: CachedProspect[] = dueProspects.map((r) => ({
+    ...r,
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+  }));
+
+  return <FollowUpsList initialProspects={serialized} todayAbidjan={today} />;
 }

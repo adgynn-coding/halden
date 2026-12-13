@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { prospects } from "@/db/schema";
 import { requireSession } from "@/lib/auth-session";
 import { getTodayAbidjan } from "@/lib/dates";
+import type { CachedProspect } from "@/lib/offline/types";
 
 export const dynamic = "force-dynamic";
 
@@ -17,5 +18,13 @@ export default async function ProspectsPage() {
     .where(eq(prospects.userId, session.user.id))
     .orderBy(desc(prospects.updatedAt));
 
-  return <ProspectsList prospects={rows} todayAbidjan={getTodayAbidjan()} />;
+  const serialized: CachedProspect[] = rows.map((r) => ({
+    ...r,
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+  }));
+
+  return (
+    <ProspectsList prospects={serialized} todayAbidjan={getTodayAbidjan()} />
+  );
 }

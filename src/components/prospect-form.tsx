@@ -5,6 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { ProspectRow } from "@/db/schema";
+import { applyOutboxToProspects } from "@/lib/offline/merge";
+import {
+  enqueueOutboxAction,
+  readCachedProspects,
+  readOutboxActions,
+} from "@/lib/offline/store";
 import {
   CHANNEL_LABELS,
   CHANNELS,
@@ -13,6 +19,8 @@ import {
   type Channel,
   type ProspectStatus,
 } from "@/lib/prospects/constants";
+import { normalizeIvoryCoastPhone } from "@/lib/prospects/phone";
+import { prospectInputSchema } from "@/lib/prospects/validation";
 
 type DuplicateMatch = {
   id: string;
@@ -68,6 +76,35 @@ export function ProspectForm({
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
+      // Offline fallback: check local IndexedDB cache + queued outbox
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        const normalized = normalizeIvoryCoastPhone(trimmed);
+        if (!normalized) {
+          setDuplicates([]);
+          return;
+        }
+        const [cached, outbox] = await Promise.all([
+          readCachedProspects(),
+          readOutboxActions(),
+        ]);
+        const merged = applyOutboxToProspects(cached, outbox);
+        setDuplicates(
+          merged
+            .filter(
+              (p) =>
+                p.phone === normalized && p.id !== initialProspect?.id,
+            )
+            .slice(0, 5)
+            .map((p) => ({
+              id: p.id,
+              name: p.name,
+              businessType: p.businessType,
+              status: p.status,
+            })),
+        );
+        return;
+      }
+
       try {
         const params = new URLSearchParams({ checkPhone: trimmed });
         if (initialProspect?.id) {
@@ -90,6 +127,45 @@ export function ProspectForm({
     };
   }, [phone, initialProspect?.id]);
 
+  const queueOfflineSave = async () => {
+    const parsed = prospectInputSchema.safeParse({
+      name,
+      phone,
+      businessType,
+      channel,
+      status,
+      followUpDate: followUpDate || null,
+      problemNote,
+    });
+
+    if (!parsed.success) {
+      setFormError("Certains champs sont invalides.");
+      setFieldErrors(parsed.error.flatten().fieldErrors);
+      return false;
+    }
+
+    if (isEditing && initialProspect) {
+      await enqueueOutboxAction({
+        id: crypto.randomUUID(),
+        kind: "update",
+        targetId: initialProspect.id,
+        payload: parsed.data,
+        createdAt: Date.now(),
+      });
+    } else {
+      await enqueueOutboxAction({
+        id: crypto.randomUUID(),
+        kind: "create",
+        tempId: `offline-${crypto.randomUUID()}`,
+        payload: parsed.data,
+        createdAt: Date.now(),
+      });
+    }
+
+    router.push("/prospects");
+    return true;
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
@@ -97,6 +173,11 @@ export function ProspectForm({
     setSubmitting(true);
 
     try {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        await queueOfflineSave();
+        return;
+      }
+
       const endpoint = isEditing
         ? `/api/prospects/${initialProspect!.id}`
         : "/api/prospects";
@@ -123,7 +204,8 @@ export function ProspectForm({
 
       if (!response.ok) {
         setFormError(
-          payload?.error ?? "Échec de l'enregistrement. Vos champs sont conservés.",
+          payload?.error ??
+            "Échec de l'enregistrement. Vos champs sont conservés.",
         );
         if (payload?.fieldErrors) {
           setFieldErrors(payload.fieldErrors);
@@ -134,7 +216,10 @@ export function ProspectForm({
       router.push("/prospects");
       router.refresh();
     } catch {
-      setFormError("Réseau indisponible. Vos champs sont conservés.");
+      const queued = await queueOfflineSave();
+      if (!queued) {
+        setFormError("Réseau indisponible. Vos champs sont conservés.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -146,6 +231,17 @@ export function ProspectForm({
     setFormError(null);
 
     try {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        await enqueueOutboxAction({
+          id: crypto.randomUUID(),
+          kind: "delete",
+          targetId: initialProspect.id,
+          createdAt: Date.now(),
+        });
+        router.push("/prospects");
+        return;
+      }
+
       const response = await fetch(`/api/prospects/${initialProspect.id}`, {
         method: "DELETE",
       });
@@ -156,7 +252,13 @@ export function ProspectForm({
       router.push("/prospects");
       router.refresh();
     } catch {
-      setFormError("Erreur réseau lors de la suppression.");
+      await enqueueOutboxAction({
+        id: crypto.randomUUID(),
+        kind: "delete",
+        targetId: initialProspect.id,
+        createdAt: Date.now(),
+      });
+      router.push("/prospects");
     } finally {
       setDeleting(false);
       setConfirmingDelete(false);

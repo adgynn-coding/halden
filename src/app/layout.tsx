@@ -25,6 +25,19 @@ export const metadata: Metadata = {
   title: "Halden — Suivi de prospection",
   description:
     "Espace personnel pour enregistrer vos prospects, suivre vos relances du jour sur WhatsApp et mesurer votre entonnoir de conversion.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Halden",
+  },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {

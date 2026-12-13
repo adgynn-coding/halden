@@ -1,53 +1,91 @@
 # Halden
 
-Halden is an open-source, self-hosted prospecting tracker built as a Progressive Web App (PWA) for phone and desktop. It helps solo freelancers and small operators log field contacts, stay on top of daily follow-ups, and measure where prospects drop off in their funnel.
+Halden is an open-source, self-hosted prospecting tracker built as a Progressive Web App (PWA) for phone and desktop. It helps solo freelancers and small operators log field contacts, stay on top of daily WhatsApp follow-ups, and see at which stage prospects drop off in their funnel.
 
-> **Project status:** Early active development (Phase 1 — architecture and design specification complete; application implementation starts in Phase 2).
+> **Project status:** **V1 complete** (deployed on Cloudflare Workers + Neon Postgres).
 
-## What Halden does (V1 scope)
+## What Halden V1 includes
 
-- **Fast prospect entry & editing:** record name, phone number (10-digit Côte d'Ivoire format normalized on input, with duplicate warning), business type, acquisition channel (visit, call, WhatsApp), status, problem noted, and follow-up date.
-- **Follow-up today queue:** surfaces contacts whose follow-up date is today or overdue (using the `Africa/Abidjan` time zone) with direct WhatsApp links (`https://wa.me/225XXXXXXXXXX`). Halden never sends messages automatically.
-- **Conversion funnel:** tracks progression across `Contacted`, `Replied`, `Problem discussed`, `Demo`, and `Sold` using each prospect's `highest_stage` so contacts marked `Lost` remain accurately counted in the stages they reached.
-- **CSV import:** import existing contacts into your database.
-- **Offline-capable PWA (Phase 4):** installable on mobile and desktop with offline read access and a local write queue synced automatically when connectivity returns.
-- **Light & dark themes:** warm flat interface documented in [DESIGN.md](./DESIGN.md).
+- **Fast prospect entry & editing:** record name, phone number (10-digit Côte d'Ivoire format normalized automatically, with live duplicate warnings online and offline), business type, channel (`Visite`, `Appel`, `WhatsApp`), status, problem noted, and follow-up date.
+- **Daily follow-up queue (`Relances`):** surfaces contacts whose follow-up date is today or overdue (`Africa/Abidjan` time zone) with direct WhatsApp click-to-chat links (`https://wa.me/225XXXXXXXXXX`), inline status updates, and one-tap rescheduling (`+1j`, `+3j`, `+7j`). Halden never sends messages automatically.
+- **Cumulative conversion funnel (`Funnel`):** tracks progression across `Contacté`, `A répondu`, `Problème discuté`, `Démo`, and `Vendu` using each prospect's `highest_stage`, so contacts marked `Perdu` remain accurately counted in every stage they reached.
+- **CSV import:** parses `,` and `;` CSV files (French or English headers, `YYYY-MM-DD` and `DD/MM/YYYY` dates) with preview, validation, and duplicate detection before saving.
+- **Installable PWA & offline mode:** installable on phone and desktop with a native Service Worker, cached read access, and a local IndexedDB write queue (`outbox`) that syncs automatically when connectivity returns (and clears local cache on sign-out).
+- **Light & dark themes:** flat `1px`-hairline interface documented in [DESIGN.md](./DESIGN.md).
 
 ## Out of scope for V1
 
-Halden intentionally avoids feature bloat in V1: no automated or bulk messaging, no scraping, no AI-generated outreach copy, no multi-tenant accounts, and no payment billing. Browser-side OCR for reading numbers from photos/screenshots is planned for V2 after V1 field usage.
+Halden intentionally avoids feature bloat in V1: no automated or bulk messaging, no scraping, no AI-generated outreach copy, no multi-tenant accounts, and no billing. Browser-side OCR (V2) and Web Push follow-up reminders are tracked for future versions after real field usage.
 
 ## Tech stack
 
-- **Framework:** Next.js (App Router), React, TypeScript, Tailwind CSS
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4
 - **Database & ORM:** Neon Postgres (`@neondatabase/serverless`) + Drizzle ORM
-- **Authentication:** Better Auth (single-account self-hosted setup, public sign-up disabled by default)
+- **Authentication:** Better Auth (single-account self-hosted setup, Web Crypto PBKDF2-SHA-256, public sign-up disabled by default)
 - **Validation:** Zod
 - **Icons & Typography:** Tabler Icons (`@tabler/icons-react`), Cabinet Grotesk & Satoshi (Fontshare, self-hosted)
-- **PWA / Offline:** Serwist + IndexedDB write outbox
+- **PWA / Offline:** Web App Manifest (`src/app/manifest.ts`), Service Worker (`public/sw.js`), IndexedDB outbox
 - **Hosting:** Cloudflare Workers via `@opennextjs/cloudflare`
 
-## Self-hosting & security model
+## Self-hosting setup
 
-Halden is designed to be self-hosted as a private personal workspace:
+### 1. Clone and install
 
-- **No secrets in version control:** database URLs, auth secrets, and credentials live exclusively in `.env.local` (development) or Cloudflare Workers Secrets (production).
-- **Closed registration by default:** public sign-up stays disabled (`ALLOW_SIGNUP=false`) once the owner account is created.
-- **Authenticated data routes:** every read and write endpoint requires an active session and server-side Zod validation.
-- **Data minimization:** store only what is needed for prospecting, never log personal contact details, and delete prospects permanently on request.
+```bash
+git clone <your-repo-url>
+cd halden
+npm install
+```
 
-Setup instructions and `.env.example` will be added as the Next.js project is scaffolded in Phase 2.
+### 2. Configure environment variables
 
-## Roadmap
+Copy `.env.example` to `.env.local` and fill in your Neon Postgres URL and a 32-byte random secret:
 
-1. **Phase 1 — Specification & Design System:** V1 scope, tech stack, [DESIGN.md](./DESIGN.md), open-source repo setup. *(Current)*
-2. **Phase 2 — Core App & Auth:** Next.js scaffold, Neon/Drizzle schema, Better Auth, early Cloudflare Workers deployment, prospect CRUD with phone normalization and duplicate detection.
-3. **Phase 3 — Follow-ups & Funnel:** daily follow-up queue (`Africa/Abidjan`), WhatsApp links, funnel stage calculations, CSV import, unit tests.
-4. **Phase 4 — Offline PWA & QA:** Serwist service worker, offline read cache, IndexedDB write queue synchronization, mobile/tablet/desktop visual and accessibility QA.
-5. **Phase 5 (V2) — Optional Browser OCR:** client-side contact extraction from photos/screenshots with manual review before saving.
+```bash
+cp .env.example .env.local
+```
 
-## Contributing & License
+Push the Drizzle schema to Neon:
 
-Halden is open source so anyone can inspect, self-host, or adapt the codebase to their own workflow. Please avoid submitting pull requests containing real contact data or credentials.
+```bash
+npm run db:push
+```
+
+### 3. Create your single owner account
+
+1. Set `ALLOW_SIGNUP="true"` temporarily in `.env.local`.
+2. Start local dev (`npm run dev`), open `http://localhost:3000/login`, and create your owner account (10+ character password).
+3. Set `ALLOW_SIGNUP="false"` in `.env.local`. Even if left `true`, Better Auth's `databaseHooks` blocks any second user account from being created.
+
+### 4. Deploy to Cloudflare Workers
+
+```bash
+npm run cf:build
+npm run cf:deploy
+```
+
+Then configure your production secrets via Wrangler CLI (never commit secrets into `wrangler.jsonc`):
+
+```bash
+npx wrangler secret put DATABASE_URL
+npx wrangler secret put BETTER_AUTH_SECRET
+npx wrangler secret put BETTER_AUTH_URL
+npx wrangler secret put NEXT_PUBLIC_APP_URL
+```
+
+### 5. Run tests and typecheck
+
+```bash
+npm run typecheck
+npm test
+```
+
+## Security & privacy model
+
+- **No secrets in Git:** `.env*`, `.dev.vars*`, and local artifacts are ignored via `.gitignore`.
+- **Authenticated data routes:** every page and API route verifies an active session and scopes all queries by `user_id` with server-side Zod validation.
+- **Data minimization:** collect only what is needed for prospecting, never log personal contact details, delete any prospect permanently on request, and clear local offline caches on sign-out.
+
+## License
 
 Licensed under the [MIT License](./LICENSE).

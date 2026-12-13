@@ -3,13 +3,19 @@
 import { IconBrandWhatsapp, IconPencil } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import type { ProspectRow } from "@/db/schema";
+import { useEffect, useState } from "react";
 import {
   addDaysToIsoDate,
   formatFrenchDate,
   isFollowUpOverdue,
 } from "@/lib/dates";
+import { applyOutboxToProspects, selectDueFollowUps } from "@/lib/offline/merge";
+import {
+  enqueueOutboxAction,
+  readOutboxActions,
+  subscribeOutboxChanges,
+} from "@/lib/offline/store";
+import type { CachedProspect } from "@/lib/offline/types";
 import {
   STATUS_LABELS,
   STATUSES,
@@ -23,24 +29,66 @@ export function FollowUpsList({
   initialProspects,
   todayAbidjan,
 }: {
-  initialProspects: ProspectRow[];
+  initialProspects: CachedProspect[];
   todayAbidjan: string;
 }) {
   const router = useRouter();
-  const [items, setItems] = useState<ProspectRow[]>(initialProspects);
+  const [items, setItems] = useState<CachedProspect[]>(initialProspects);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     tone: "success" | "error";
     text: string;
   } | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    const applyPending = async () => {
+      const outbox = await readOutboxActions();
+      if (!active) return;
+      if (outbox.length === 0) {
+        setItems(initialProspects);
+        return;
+      }
+      const merged = applyOutboxToProspects(initialProspects, outbox);
+      setItems(selectDueFollowUps(merged, todayAbidjan));
+    };
+    void applyPending();
+
+    const unsubscribe = subscribeOutboxChanges(() => {
+      void applyPending();
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [initialProspects, todayAbidjan]);
+
   const overdueCount = items.filter((p) =>
     isFollowUpOverdue(p.followUpDate, todayAbidjan),
   ).length;
   const dueTodayCount = items.length - overdueCount;
 
+  const queueOfflineQuick = async (
+    prospect: CachedProspect,
+    payload: { status?: ProspectStatus; followUpDate?: string | null },
+    successMessage: string,
+  ) => {
+    await enqueueOutboxAction({
+      id: crypto.randomUUID(),
+      kind: "quick",
+      targetId: prospect.id,
+      payload,
+      createdAt: Date.now(),
+    });
+    setFeedback({
+      tone: "success",
+      text: `${successMessage} (en attente de synchro)`,
+    });
+  };
+
   const handleQuickPatch = async (
-    prospect: ProspectRow,
+    prospect: CachedProspect,
     payload: { status?: ProspectStatus; followUpDate?: string | null },
     successMessage: string,
   ) => {
@@ -48,6 +96,14 @@ export function FollowUpsList({
     setFeedback(null);
 
     try {
+      if (
+        (typeof navigator !== "undefined" && !navigator.onLine) ||
+        prospect.id.startsWith("offline-")
+      ) {
+        await queueOfflineQuick(prospect, payload, successMessage);
+        return;
+      }
+
       const response = await fetch(`/api/prospects/${prospect.id}/quick`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -62,7 +118,9 @@ export function FollowUpsList({
         return;
       }
 
-      const data = (await response.json()) as { prospect: ProspectRow };
+      const data = (await response.json()) as {
+        prospect: CachedProspect;
+      };
       const updated = data.prospect;
 
       const stillDue =
@@ -79,10 +137,7 @@ export function FollowUpsList({
       setFeedback({ tone: "success", text: successMessage });
       router.refresh();
     } catch {
-      setFeedback({
-        tone: "error",
-        text: "Réseau indisponible. Réessayez.",
-      });
+      await queueOfflineQuick(prospect, payload, successMessage);
     } finally {
       setBusyId(null);
     }
@@ -155,11 +210,9 @@ export function FollowUpsList({
             {items.map((p) => {
               const overdue = isFollowUpOverdue(p.followUpDate, todayAbidjan);
               const isBusy = busyId === p.id;
+              const isTempOffline = p.id.startsWith("offline-");
               return (
-                <li
-                  key={p.id}
-                  className="row-interactive space-y-3 py-4"
-                >
+                <li key={p.id} className="row-interactive space-y-3 py-4">
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -167,6 +220,11 @@ export function FollowUpsList({
                         <span className="text-xs text-ink-muted">
                           {p.businessType}
                         </span>
+                        {p.pendingSync ? (
+                          <span className="text-xs font-medium text-warning">
+                            En attente de synchro
+                          </span>
+                        ) : null}
                       </div>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
                         <span className="tabular-nums">
@@ -257,18 +315,20 @@ export function FollowUpsList({
                         })}
                       </div>
 
-                      <Link
-                        href={`/prospects/${p.id}`}
-                        aria-label={`Modifier ${p.name}`}
-                        className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium"
-                      >
-                        <IconPencil
-                          size={16}
-                          stroke={1.5}
-                          aria-hidden="true"
-                        />
-                        <span className="hidden sm:inline">Modifier</span>
-                      </Link>
+                      {!isTempOffline ? (
+                        <Link
+                          href={`/prospects/${p.id}`}
+                          aria-label={`Modifier ${p.name}`}
+                          className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium"
+                        >
+                          <IconPencil
+                            size={16}
+                            stroke={1.5}
+                            aria-hidden="true"
+                          />
+                          <span className="hidden sm:inline">Modifier</span>
+                        </Link>
+                      ) : null}
                     </div>
                   </div>
                 </li>

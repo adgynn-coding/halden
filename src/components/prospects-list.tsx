@@ -7,9 +7,15 @@ import {
   IconUpload,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import type { ProspectRow } from "@/db/schema";
+import { useEffect, useMemo, useState } from "react";
 import { formatFrenchDate, isFollowUpOverdue } from "@/lib/dates";
+import { applyOutboxToProspects } from "@/lib/offline/merge";
+import {
+  readOutboxActions,
+  saveCachedProspects,
+  subscribeOutboxChanges,
+} from "@/lib/offline/store";
+import type { CachedProspect } from "@/lib/offline/types";
 import {
   CHANNEL_LABELS,
   CHANNELS,
@@ -21,19 +27,46 @@ import {
 import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/prospects/phone";
 
 export function ProspectsList({
-  prospects,
+  prospects: serverProspects,
   todayAbidjan,
 }: {
-  prospects: ProspectRow[];
+  prospects: CachedProspect[];
   todayAbidjan: string;
 }) {
+  const [mergedProspects, setMergedProspects] =
+    useState<CachedProspect[]>(serverProspects);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [channelFilter, setChannelFilter] = useState<string>("all");
 
+  useEffect(() => {
+    let active = true;
+    const syncLocalView = async () => {
+      await saveCachedProspects(serverProspects);
+      const outbox = await readOutboxActions();
+      if (active) {
+        setMergedProspects(applyOutboxToProspects(serverProspects, outbox));
+      }
+    };
+    void syncLocalView();
+
+    const unsubscribe = subscribeOutboxChanges(() => {
+      void readOutboxActions().then((outbox) => {
+        if (active) {
+          setMergedProspects(applyOutboxToProspects(serverProspects, outbox));
+        }
+      });
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [serverProspects]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return prospects.filter((p) => {
+    return mergedProspects.filter((p) => {
       if (statusFilter !== "all" && p.status !== statusFilter) return false;
       if (channelFilter !== "all" && p.channel !== channelFilter) return false;
       if (!q) return true;
@@ -44,9 +77,9 @@ export function ProspectsList({
         p.problemNote.toLowerCase().includes(q)
       );
     });
-  }, [prospects, query, statusFilter, channelFilter]);
+  }, [mergedProspects, query, statusFilter, channelFilter]);
 
-  if (prospects.length === 0) {
+  if (mergedProspects.length === 0) {
     return (
       <section className="border-y border-hairline py-10">
         <h2 className="font-display text-lg font-bold text-ink">
@@ -174,6 +207,7 @@ export function ProspectsList({
                     p.status !== "sold" &&
                     p.status !== "lost" &&
                     isFollowUpOverdue(p.followUpDate, todayAbidjan);
+                  const isTempOffline = p.id.startsWith("offline-");
                   return (
                     <tr key={p.id} className="row-interactive">
                       <td className="py-3.5 pr-4 align-top">
@@ -181,6 +215,11 @@ export function ProspectsList({
                         <div className="text-xs text-ink-muted">
                           {p.businessType}
                         </div>
+                        {p.pendingSync ? (
+                          <div className="mt-0.5 text-xs font-medium text-warning">
+                            En attente de synchro
+                          </div>
+                        ) : null}
                       </td>
                       <td className="tabular-nums py-3.5 pr-4 align-top text-ink-secondary">
                         {formatPhoneDisplay(p.phone)}
@@ -215,17 +254,19 @@ export function ProspectsList({
                             />
                             <span>WhatsApp</span>
                           </a>
-                          <Link
-                            href={`/prospects/${p.id}`}
-                            className="btn-secondary inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium"
-                          >
-                            <IconPencil
-                              size={16}
-                              stroke={1.5}
-                              aria-hidden="true"
-                            />
-                            <span>Modifier</span>
-                          </Link>
+                          {!isTempOffline ? (
+                            <Link
+                              href={`/prospects/${p.id}`}
+                              className="btn-secondary inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium"
+                            >
+                              <IconPencil
+                                size={16}
+                                stroke={1.5}
+                                aria-hidden="true"
+                              />
+                              <span>Modifier</span>
+                            </Link>
+                          ) : null}
                         </div>
                       </td>
                     </tr>
@@ -242,6 +283,7 @@ export function ProspectsList({
                 p.status !== "sold" &&
                 p.status !== "lost" &&
                 isFollowUpOverdue(p.followUpDate, todayAbidjan);
+              const isTempOffline = p.id.startsWith("offline-");
               return (
                 <li key={p.id} className="space-y-3 py-4">
                   <div className="flex items-start justify-between gap-3">
@@ -250,6 +292,11 @@ export function ProspectsList({
                       <p className="truncate text-xs text-ink-muted">
                         {p.businessType}
                       </p>
+                      {p.pendingSync ? (
+                        <p className="mt-0.5 text-xs font-medium text-warning">
+                          En attente de synchro
+                        </p>
+                      ) : null}
                     </div>
                     <span className="shrink-0 text-xs font-medium text-ink">
                       {STATUS_LABELS[p.status as ProspectStatus] ?? p.status}
@@ -279,13 +326,15 @@ export function ProspectsList({
                       />
                       <span>WhatsApp</span>
                     </a>
-                    <Link
-                      href={`/prospects/${p.id}`}
-                      className="btn-secondary inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium"
-                    >
-                      <IconPencil size={18} stroke={1.5} aria-hidden="true" />
-                      <span>Modifier</span>
-                    </Link>
+                    {!isTempOffline ? (
+                      <Link
+                        href={`/prospects/${p.id}`}
+                        className="btn-secondary inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium"
+                      >
+                        <IconPencil size={18} stroke={1.5} aria-hidden="true" />
+                        <span>Modifier</span>
+                      </Link>
+                    ) : null}
                   </div>
                 </li>
               );
