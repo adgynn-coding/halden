@@ -1,5 +1,45 @@
 const UTF8 = new TextEncoder();
 
+const ALLOWED_PUSH_EXACT_HOSTS = new Set([
+  "fcm.googleapis.com",
+  "android.googleapis.com",
+  "web.push.apple.com",
+  "updates.push.services.mozilla.com",
+  "push.services.mozilla.com",
+]);
+
+const ALLOWED_PUSH_HOST_SUFFIXES = [
+  ".push.apple.com",
+  ".push.services.mozilla.com",
+  ".notify.windows.com",
+];
+
+/**
+ * Prevents SSRF by restricting Web Push endpoints to HTTPS URLs on official
+ * browser push services (FCM, Apple APNs, Mozilla Autopush, Windows WNS)
+ * with no embedded credentials or non-standard ports.
+ */
+export function isAllowedPushEndpoint(rawUrl: string): boolean {
+  if (rawUrl.length > 1024) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+
+  if (parsed.protocol !== "https:") return false;
+  if (parsed.username || parsed.password) return false;
+  if (parsed.port && parsed.port !== "443") return false;
+
+  const host = parsed.hostname.toLowerCase();
+  if (ALLOWED_PUSH_EXACT_HOSTS.has(host)) return true;
+
+  return ALLOWED_PUSH_HOST_SUFFIXES.some(
+    (suffix) => host.endsWith(suffix) && host.length > suffix.length,
+  );
+}
+
 export type PushSubscriptionKeys = {
   endpoint: string;
   p256dh: string;
@@ -252,6 +292,10 @@ export async function sendWebPush(
   payload: PushNotificationPayload,
   vapid: VapidConfig,
 ): Promise<SendPushResult> {
+  if (!isAllowedPushEndpoint(subscription.endpoint)) {
+    throw new Error("Disallowed Web Push endpoint host.");
+  }
+
   const encryptedBody = await encryptPushPayload(
     UTF8.encode(JSON.stringify(payload)),
     base64UrlDecode(subscription.p256dh),

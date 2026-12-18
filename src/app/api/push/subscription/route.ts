@@ -4,26 +4,50 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { pushSubscriptions } from "@/db/schema";
 import { getSession } from "@/lib/auth-session";
-import { getVapidConfig } from "@/lib/push/web-push";
+import {
+  base64UrlDecode,
+  getVapidConfig,
+  isAllowedPushEndpoint,
+} from "@/lib/push/web-push";
 
 export const dynamic = "force-dynamic";
+
+function hasDecodedByteLength(value: string, expectedLength: number): boolean {
+  try {
+    return base64UrlDecode(value).length === expectedLength;
+  } catch {
+    return false;
+  }
+}
 
 const subscribeSchema = z.object({
   endpoint: z
     .string()
+    .max(1024, "Endpoint trop long.")
     .url("Endpoint invalide.")
     .refine(
-      (url) => url.startsWith("https://"),
-      "Seuls les endpoints HTTPS sont acceptés.",
+      (url) => isAllowedPushEndpoint(url),
+      "Service push non autorisé.",
     ),
   keys: z.object({
-    p256dh: z.string().min(20, "Clé p256dh invalide."),
-    auth: z.string().min(10, "Clé auth invalide."),
+    p256dh: z
+      .string()
+      .min(20, "Clé p256dh invalide.")
+      .max(200, "Clé p256dh invalide.")
+      .refine(
+        (v) => hasDecodedByteLength(v, 65),
+        "Clé p256dh P-256 invalide.",
+      ),
+    auth: z
+      .string()
+      .min(10, "Clé auth invalide.")
+      .max(100, "Clé auth invalide.")
+      .refine((v) => hasDecodedByteLength(v, 16), "Clé auth invalide."),
   }),
 });
 
 const unsubscribeSchema = z.object({
-  endpoint: z.string().url("Endpoint invalide."),
+  endpoint: z.string().max(1024).url("Endpoint invalide."),
 });
 
 export async function GET() {

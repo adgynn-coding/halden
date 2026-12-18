@@ -77,8 +77,17 @@ self.addEventListener("push", (event) => {
 // Focus an open Halden window or open a new one when the user taps a notification
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl =
+  const rawTarget =
     (event.notification.data && event.notification.data.url) || "/";
+  let targetUrl = "/";
+  try {
+    const resolved = new URL(rawTarget, self.location.origin);
+    if (resolved.origin === self.location.origin) {
+      targetUrl = `${resolved.pathname}${resolved.search}${resolved.hash}`;
+    }
+  } catch {
+    targetUrl = "/";
+  }
 
   event.waitUntil(
     self.clients

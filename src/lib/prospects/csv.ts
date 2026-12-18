@@ -355,8 +355,8 @@ export type ExportableProspect = {
 };
 
 function escapeCsvCell(raw: string): string {
-  // Neutralize spreadsheet formula injection (=, +, -, @ at start of cell)
-  const safe = /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
+  // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR at start of cell)
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   if (/[;"\r\n]/.test(safe)) {
     return `"${safe.replace(/"/g, '""')}"`;
   }

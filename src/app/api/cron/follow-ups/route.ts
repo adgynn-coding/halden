@@ -10,11 +10,14 @@ import { getVapidConfig } from "@/lib/push/web-push";
 
 export const dynamic = "force-dynamic";
 
-function timingSafeEqualString(a: string, b: string): boolean {
+async function timingSafeEqualString(a: string, b: string): Promise<boolean> {
   const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  if (ab.length !== bb.length) return false;
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const ab = new Uint8Array(hashA);
+  const bb = new Uint8Array(hashB);
   let diff = 0;
   for (let i = 0; i < ab.length; i += 1) {
     diff |= ab[i] ^ bb[i];
@@ -27,7 +30,7 @@ export async function POST(request: Request) {
   const authHeader = request.headers.get("authorization") ?? "";
   const expected = cronSecret ? `Bearer ${cronSecret}` : "";
 
-  if (!cronSecret || !timingSafeEqualString(authHeader, expected)) {
+  if (!cronSecret || !(await timingSafeEqualString(authHeader, expected))) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 

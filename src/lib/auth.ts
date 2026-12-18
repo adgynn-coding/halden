@@ -66,7 +66,13 @@ async function verifyPassword({
   const parts = hash.split(":");
   if (parts.length !== 4 || parts[0] !== HASH_PREFIX) return false;
   const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 10_000) return false;
+  if (
+    !Number.isInteger(iterations) ||
+    iterations < 10_000 ||
+    iterations > 1_000_000
+  ) {
+    return false;
+  }
 
   const salt = hexToBytes(parts[2]);
   const expected = hexToBytes(parts[3]);
@@ -98,7 +104,15 @@ function createAuth() {
   const db = getDb();
   const signupOpen = process.env.ALLOW_SIGNUP === "true";
 
+  const secret = process.env.BETTER_AUTH_SECRET?.trim();
+  if (process.env.NODE_ENV === "production" && (!secret || secret.length < 32)) {
+    throw new Error(
+      "BETTER_AUTH_SECRET must be set to at least 32 characters in production.",
+    );
+  }
+
   const baseURL = process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL;
+  const isHttps = Boolean(baseURL?.startsWith("https://"));
   const trustedOrigins = [
     ...(baseURL ? [baseURL] : []),
     ...(process.env.NODE_ENV === "development"
@@ -110,7 +124,10 @@ function createAuth() {
     appName: "Halden",
     baseURL,
     trustedOrigins,
-    secret: process.env.BETTER_AUTH_SECRET,
+    secret,
+    advanced: {
+      useSecureCookies: isHttps,
+    },
     database: drizzleAdapter(db, {
       provider: "pg",
       schema,

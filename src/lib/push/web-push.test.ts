@@ -4,6 +4,7 @@ import {
   base64UrlEncode,
   createVapidAuthorization,
   encryptPushPayload,
+  isAllowedPushEndpoint,
 } from "./web-push";
 
 describe("Web Push RFC 8291 & RFC 8292 (Web Crypto)", () => {
@@ -92,5 +93,40 @@ describe("Web Push RFC 8291 & RFC 8292 (Web Crypto)", () => {
       new TextEncoder().encode(`${hB64}.${pB64}`),
     );
     expect(verified).toBe(true);
+  });
+
+  it("allows official browser push endpoints and blocks SSRF targets", () => {
+    expect(
+      isAllowedPushEndpoint("https://fcm.googleapis.com/fcm/send/abc123"),
+    ).toBe(true);
+    expect(
+      isAllowedPushEndpoint("https://web.push.apple.com/QAA123"),
+    ).toBe(true);
+    expect(
+      isAllowedPushEndpoint(
+        "https://updates.push.services.mozilla.com/wpush/v2/xyz",
+      ),
+    ).toBe(true);
+    expect(
+      isAllowedPushEndpoint("https://wns2-par02p.notify.windows.com/w/?token=1"),
+    ).toBe(true);
+
+    expect(
+      isAllowedPushEndpoint("http://fcm.googleapis.com/fcm/send/abc123"),
+    ).toBe(false);
+    expect(isAllowedPushEndpoint("https://127.0.0.1/internal")).toBe(false);
+    expect(isAllowedPushEndpoint("https://169.254.169.254/latest/meta-data")).toBe(
+      false,
+    );
+    expect(isAllowedPushEndpoint("https://evil.example.com/hook")).toBe(false);
+    expect(
+      isAllowedPushEndpoint("https://user:pass@fcm.googleapis.com/fcm/send/1"),
+    ).toBe(false);
+    expect(
+      isAllowedPushEndpoint("https://fcm.googleapis.com:8443/fcm/send/1"),
+    ).toBe(false);
+    expect(
+      isAllowedPushEndpoint("https://fcm.googleapis.com.evil.com/fcm/send/1"),
+    ).toBe(false);
   });
 });
