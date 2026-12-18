@@ -1,5 +1,5 @@
-const STATIC_CACHE = "halden-static-v3";
-const PAGE_CACHE = "halden-pages-v3";
+const STATIC_CACHE = "halden-static-v4";
+const PAGE_CACHE = "halden-pages-v4";
 
 const PRECACHE_URLS = [
   "/icons/halden.svg",
