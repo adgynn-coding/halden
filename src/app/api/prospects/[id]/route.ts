@@ -3,10 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { prospects } from "@/db/schema";
 import { getSession } from "@/lib/auth-session";
-import {
-  resolveHighestStage,
-  type FunnelStage,
-} from "@/lib/prospects/constants";
+import { resolveHighestStage } from "@/lib/prospects/constants";
 import { prospectInputSchema } from "@/lib/prospects/validation";
 
 export const dynamic = "force-dynamic";
@@ -76,10 +73,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   const data = parsed.data;
-  const highestStage = resolveHighestStage(
-    existing.highestStage as FunnelStage,
-    data.status,
-  );
+  const highestStage = resolveHighestStage(existing.highestStage, data.status);
 
   const [updated] = await db
     .update(prospects)

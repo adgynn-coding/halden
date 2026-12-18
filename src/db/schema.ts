@@ -86,8 +86,8 @@ export const prospects = pgTable(
     phone: text("phone").notNull(),
     businessType: text("business_type").notNull(),
     channel: text("channel").notNull(), // "visit" | "call" | "whatsapp"
-    status: text("status").notNull(), // "contacted" | "replied" | "problem_discussed" | "demo" | "sold" | "lost"
-    // Preserves the furthest funnel stage reached even if status becomes "lost"
+    status: text("status").notNull(), // Operational ProspectStatus (see src/lib/prospects/constants.ts)
+    // Preserves the furthest funnel stage reached ("to_contact" or FunnelStage) even if status becomes lost*
     highestStage: text("highest_stage").notNull(),
     problemNote: text("problem_note").notNull().default(""),
     // Stored as YYYY-MM-DD in Africa/Abidjan timezone to avoid UTC midnight drift

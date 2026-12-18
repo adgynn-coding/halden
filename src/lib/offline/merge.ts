@@ -1,6 +1,6 @@
 import {
+  isClosedStatus,
   resolveHighestStage,
-  type FunnelStage,
   type ProspectStatus,
 } from "@/lib/prospects/constants";
 import type { CachedProspect, OutboxAction } from "./types";
@@ -24,10 +24,7 @@ export function applyOutboxToProspects(
     const isoNow = new Date(action.createdAt).toISOString();
 
     if (action.kind === "create") {
-      const highestStage = resolveHighestStage(
-        "contacted",
-        action.payload.status,
-      );
+      const highestStage = resolveHighestStage(null, action.payload.status);
       byId.set(action.tempId, {
         id: action.tempId,
         userId: "offline",
@@ -47,7 +44,7 @@ export function applyOutboxToProspects(
       const current = byId.get(action.targetId);
       if (!current) continue;
       const highestStage = resolveHighestStage(
-        current.highestStage as FunnelStage,
+        current.highestStage,
         action.payload.status,
       );
       byId.set(action.targetId, {
@@ -69,7 +66,7 @@ export function applyOutboxToProspects(
       const nextStatus: ProspectStatus =
         action.payload.status ?? (current.status as ProspectStatus);
       const highestStage = resolveHighestStage(
-        current.highestStage as FunnelStage,
+        current.highestStage,
         nextStatus,
       );
       byId.set(action.targetId, {
@@ -103,8 +100,7 @@ export function selectDueFollowUps(
   return rows
     .filter(
       (p) =>
-        p.status !== "sold" &&
-        p.status !== "lost" &&
+        !isClosedStatus(p.status) &&
         Boolean(p.followUpDate) &&
         p.followUpDate! <= todayAbidjan,
     )

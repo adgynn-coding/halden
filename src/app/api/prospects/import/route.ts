@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       businessType: row.businessType,
       channel: row.channel,
       status: row.status,
-      highestStage: resolveHighestStage("contacted", row.status),
+      highestStage: resolveHighestStage(null, row.status),
       problemNote: row.problemNote,
       followUpDate: row.followUpDate,
       createdAt: now,

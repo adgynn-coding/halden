@@ -54,6 +54,33 @@ describe("parseProspectsCsv", () => {
     expect(result.errors).toHaveLength(1);
   });
 
+  it("parses diverse French and English operational statuses", () => {
+    const csv = [
+      "Nom;Téléphone;Activité;Canal;Statut;Problème évoqué;Relance",
+      "A;0701020301;Commerce;Visite;À contacter;;",
+      "B;0701020302;Commerce;Appel;Décideur absent;;",
+      "C;0701020303;Commerce;WhatsApp;Démo prévue;;",
+      "D;0701020304;Commerce;WhatsApp;Devis envoyé;;",
+      "E;0701020305;Commerce;Appel;À recontacter plus tard;;",
+      "F;0701020306;Commerce;Visite;Perdu — Budget;;",
+      "G;0701020307;Commerce;Appel;Perdu — Pas intéressé;;",
+      "H;0701020308;Commerce;WhatsApp;Perdu — Sans suite;;",
+    ].join("\n");
+
+    const result = parseProspectsCsv(csv);
+    expect(result.errors).toEqual([]);
+    expect(result.rows.map((r) => r.status)).toEqual([
+      "to_contact",
+      "decision_maker_absent",
+      "demo_scheduled",
+      "proposal_sent",
+      "callback_later",
+      "lost_budget",
+      "lost_not_interested",
+      "lost_no_response",
+    ]);
+  });
+
   it("exports CSV with semicolon quoting and formula-injection neutralization", () => {
     const csv = serializeProspectsCsv(
       [
@@ -62,8 +89,8 @@ describe("parseProspectsCsv", () => {
           phone: "0701020304",
           businessType: "Salon; Cocody",
           channel: "visit",
-          status: "lost",
-          highestStage: "demo",
+          status: "lost_budget",
+          highestStage: "proposal_sent",
           problemNote: "Note \"test\"",
           followUpDate: "2026-12-20",
         },
@@ -74,6 +101,6 @@ describe("parseProspectsCsv", () => {
     expect(csv.startsWith("\uFEFFNom;Téléphone;")).toBe(true);
     expect(csv).toContain("\"'=HYPERLINK(\"\"http://evil\"\")\"");
     expect(csv).toContain("\"Salon; Cocody\"");
-    expect(csv).toContain(";Perdu;Démo;");
+    expect(csv).toContain(";Perdu — Budget;Devis envoyé;");
   });
 });

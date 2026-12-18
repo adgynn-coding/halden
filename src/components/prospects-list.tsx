@@ -16,9 +16,12 @@ import {
   subscribeOutboxChanges,
 } from "@/lib/offline/store";
 import type { CachedProspect } from "@/lib/offline/types";
+import { StatusSelectOptions } from "@/components/status-select-options";
 import {
   CHANNEL_LABELS,
   CHANNELS,
+  isClosedStatus,
+  isLostStatus,
   STATUS_LABELS,
   STATUSES,
   type Channel,
@@ -37,7 +40,8 @@ export function ProspectsList({
 }) {
   const validInitialStatus =
     initialStatusFilter &&
-    (STATUSES as readonly string[]).includes(initialStatusFilter)
+    (initialStatusFilter === "lost_all" ||
+      (STATUSES as readonly string[]).includes(initialStatusFilter))
       ? initialStatusFilter
       : "all";
 
@@ -75,7 +79,11 @@ export function ProspectsList({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return mergedProspects.filter((p) => {
-      if (statusFilter !== "all" && p.status !== statusFilter) return false;
+      if (statusFilter === "lost_all") {
+        if (!isLostStatus(p.status)) return false;
+      } else if (statusFilter !== "all" && p.status !== statusFilter) {
+        return false;
+      }
       if (channelFilter !== "all" && p.channel !== channelFilter) return false;
       if (!q) return true;
       return (
@@ -152,11 +160,8 @@ export function ProspectsList({
             className="min-h-11 w-full rounded-md border border-hairline bg-subtle px-3 text-ink"
           >
             <option value="all">Tous les statuts</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s]}
-              </option>
-            ))}
+            <option value="lost_all">Tous les perdus</option>
+            <StatusSelectOptions />
           </select>
         </div>
 
@@ -212,8 +217,7 @@ export function ProspectsList({
               <tbody className="divide-y divide-hairline">
                 {filtered.map((p) => {
                   const overdue =
-                    p.status !== "sold" &&
-                    p.status !== "lost" &&
+                    !isClosedStatus(p.status) &&
                     isFollowUpOverdue(p.followUpDate, todayAbidjan);
                   const isTempOffline = p.id.startsWith("offline-");
                   return (
@@ -288,8 +292,7 @@ export function ProspectsList({
           <ul className="divide-y divide-hairline border-y border-hairline md:hidden">
             {filtered.map((p) => {
               const overdue =
-                p.status !== "sold" &&
-                p.status !== "lost" &&
+                !isClosedStatus(p.status) &&
                 isFollowUpOverdue(p.followUpDate, todayAbidjan);
               const isTempOffline = p.id.startsWith("offline-");
               return (

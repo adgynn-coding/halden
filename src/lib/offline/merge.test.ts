@@ -96,9 +96,21 @@ describe("applyOutboxToProspects", () => {
         BASE_PROSPECT,
         { ...BASE_PROSPECT, id: "p-2", followUpDate: "2026-12-20" },
         { ...BASE_PROSPECT, id: "p-3", status: "sold", followUpDate: "2026-12-12" },
+        {
+          ...BASE_PROSPECT,
+          id: "p-4",
+          status: "lost_budget",
+          followUpDate: "2026-12-12",
+        },
+        {
+          ...BASE_PROSPECT,
+          id: "p-5",
+          status: "decision_maker_absent",
+          followUpDate: "2026-12-13",
+        },
       ],
       "2026-12-13",
     );
-    expect(due.map((p) => p.id)).toEqual(["p-1"]);
+    expect(due.map((p) => p.id)).toEqual(["p-1", "p-5"]);
   });
 });

@@ -7,6 +7,7 @@ import { prospects } from "@/db/schema";
 import { getSession } from "@/lib/auth-session";
 import { getTodayAbidjan } from "@/lib/dates";
 import type { CachedProspect } from "@/lib/offline/types";
+import { CLOSED_STATUSES } from "@/lib/prospects/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function HomePage() {
       and(
         eq(prospects.userId, session.user.id),
         lte(prospects.followUpDate, today),
-        notInArray(prospects.status, ["sold", "lost"]),
+        notInArray(prospects.status, [...CLOSED_STATUSES]),
       ),
     )
     .orderBy(asc(prospects.followUpDate), asc(prospects.name));

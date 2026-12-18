@@ -5,7 +5,6 @@ import { prospects } from "@/db/schema";
 import { getSession } from "@/lib/auth-session";
 import {
   resolveHighestStage,
-  type FunnelStage,
   type ProspectStatus,
 } from "@/lib/prospects/constants";
 import { quickFollowUpUpdateSchema } from "@/lib/prospects/validation";
@@ -60,10 +59,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const nextStatus: ProspectStatus =
     parsed.data.status ?? (existing.status as ProspectStatus);
-  const highestStage = resolveHighestStage(
-    existing.highestStage as FunnelStage,
-    nextStatus,
-  );
+  const highestStage = resolveHighestStage(existing.highestStage, nextStatus);
 
   const updatePayload: {
     status?: string;

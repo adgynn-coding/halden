@@ -16,9 +16,10 @@ import {
   subscribeOutboxChanges,
 } from "@/lib/offline/store";
 import type { CachedProspect } from "@/lib/offline/types";
+import { StatusSelectOptions } from "@/components/status-select-options";
 import {
+  isClosedStatus,
   STATUS_LABELS,
-  STATUSES,
   type ProspectStatus,
 } from "@/lib/prospects/constants";
 import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/prospects/phone";
@@ -124,8 +125,7 @@ export function FollowUpsList({
       const updated = data.prospect;
 
       const stillDue =
-        updated.status !== "sold" &&
-        updated.status !== "lost" &&
+        !isClosedStatus(updated.status) &&
         Boolean(updated.followUpDate) &&
         updated.followUpDate! <= todayAbidjan;
 
@@ -278,11 +278,7 @@ export function FollowUpsList({
                         }}
                         className="min-h-11 rounded-md border border-hairline bg-subtle px-2.5 text-sm text-ink disabled:opacity-60"
                       >
-                        {STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {STATUS_LABELS[s]}
-                          </option>
-                        ))}
+                        <StatusSelectOptions />
                       </select>
 
                       <div

@@ -5,50 +5,61 @@ describe("computeFunnelSummary", () => {
   it("returns zeroed counts when there are no prospects", () => {
     const summary = computeFunnelSummary([]);
     expect(summary.totalProspects).toBe(0);
+    expect(summary.toContactCount).toBe(0);
+    expect(summary.contactedCount).toBe(0);
     expect(summary.activeCount).toBe(0);
     expect(summary.soldCount).toBe(0);
     expect(summary.lostCount).toBe(0);
     expect(summary.overallConversionRate).toBe(0);
     expect(summary.biggestDropOff).toBeNull();
-    expect(summary.stages.map((s) => s.count)).toEqual([0, 0, 0, 0, 0]);
-    expect(summary.stages.map((s) => s.currentCount)).toEqual([0, 0, 0, 0, 0]);
+    expect(summary.stages.map((s) => s.count)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(summary.stages.map((s) => s.currentCount)).toEqual([
+      0, 0, 0, 0, 0, 0,
+    ]);
     expect(summary.stages[0].conversionFromPrevious).toBeNull();
     expect(summary.stages[0].droppedFromPrevious).toBeNull();
     expect(summary.stages[1].conversionFromPrevious).toBe(0);
   });
 
-  it("counts lost prospects in every stage up to their highest_stage and tracks current counts", () => {
+  it("counts all lost reasons in every reached stage and excludes to_contact from contacted conversion rates", () => {
     const summary = computeFunnelSummary([
-      { status: "contacted", highestStage: "contacted" },
+      { status: "to_contact", highestStage: "to_contact" },
+      { status: "no_answer", highestStage: "contacted" },
       { status: "replied", highestStage: "replied" },
-      { status: "lost", highestStage: "demo" },
+      { status: "lost_budget", highestStage: "proposal_sent" },
       { status: "sold", highestStage: "sold" },
     ]);
 
-    expect(summary.totalProspects).toBe(4);
-    expect(summary.activeCount).toBe(2);
+    expect(summary.totalProspects).toBe(5);
+    expect(summary.toContactCount).toBe(1);
+    expect(summary.contactedCount).toBe(4);
+    expect(summary.activeCount).toBe(3);
     expect(summary.soldCount).toBe(1);
     expect(summary.lostCount).toBe(1);
     expect(summary.overallConversionRate).toBe(25);
 
-    // Cumulative: Contacted 4, Replied 3, Problem discussed 2, Demo 2, Sold 1
-    expect(summary.stages.map((s) => s.count)).toEqual([4, 3, 2, 2, 1]);
-    // Currently active/sold at each stage (lost excluded from currentCount)
-    expect(summary.stages.map((s) => s.currentCount)).toEqual([1, 1, 0, 0, 1]);
+    // Cumulative: Contacted 4, Replied 3, Problem discussed 2, Demo 2, Proposal sent 2, Sold 1
+    expect(summary.stages.map((s) => s.count)).toEqual([4, 3, 2, 2, 2, 1]);
+    // Currently active/sold mapped per stage (lost_budget and to_contact excluded)
+    expect(summary.stages.map((s) => s.currentCount)).toEqual([
+      1, 1, 0, 0, 0, 1,
+    ]);
     expect(summary.stages.map((s) => s.droppedFromPrevious)).toEqual([
       null,
       1,
       1,
       0,
+      0,
       1,
     ]);
     expect(summary.stages.map((s) => s.percentOfTotal)).toEqual([
-      100, 75, 50, 50, 25,
+      100, 75, 50, 50, 50, 25,
     ]);
     expect(summary.stages.map((s) => s.conversionFromPrevious)).toEqual([
       null,
       75,
       67,
+      100,
       100,
       50,
     ]);
@@ -57,9 +68,9 @@ describe("computeFunnelSummary", () => {
   it("identifies the transition with the largest drop-off", () => {
     const summary = computeFunnelSummary([
       { status: "contacted", highestStage: "contacted" },
+      { status: "decision_maker_absent", highestStage: "contacted" },
       { status: "contacted", highestStage: "contacted" },
-      { status: "contacted", highestStage: "contacted" },
-      { status: "demo", highestStage: "demo" },
+      { status: "proposal_sent", highestStage: "proposal_sent" },
       { status: "sold", highestStage: "sold" },
     ]);
 

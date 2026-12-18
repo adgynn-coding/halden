@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { prospects } from "@/db/schema";
 import { getSession } from "@/lib/auth-session";
 import { getTodayAbidjan, isFollowUpOverdue } from "@/lib/dates";
+import { CLOSED_STATUSES } from "@/lib/prospects/constants";
 import { dispatchPushToUser } from "@/lib/push/dispatch";
 import { buildFollowUpReminderPayload } from "@/lib/push/messages";
 import { getVapidConfig } from "@/lib/push/web-push";
@@ -35,7 +36,7 @@ export async function POST() {
       and(
         eq(prospects.userId, session.user.id),
         lte(prospects.followUpDate, today),
-        notInArray(prospects.status, ["sold", "lost"]),
+        notInArray(prospects.status, [...CLOSED_STATUSES]),
       ),
     );
 

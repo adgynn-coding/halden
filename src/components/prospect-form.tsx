@@ -11,11 +11,10 @@ import {
   readCachedProspects,
   readOutboxActions,
 } from "@/lib/offline/store";
+import { StatusSelectOptions } from "@/components/status-select-options";
 import {
   CHANNEL_LABELS,
   CHANNELS,
-  STATUS_LABELS,
-  STATUSES,
   type Channel,
   type ProspectStatus,
 } from "@/lib/prospects/constants";
@@ -408,11 +407,7 @@ export function ProspectForm({
             onChange={(e) => setStatus(e.target.value as ProspectStatus)}
             className="min-h-11 w-full rounded-md border border-hairline bg-subtle px-3 text-ink"
           >
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s]}
-              </option>
-            ))}
+            <StatusSelectOptions />
           </select>
         </div>
 

@@ -52,7 +52,7 @@ export default async function FunnelPage() {
         <div className="py-5 pr-4">
           <p className="text-xs text-ink-muted">Contactés</p>
           <p className="tabular-nums mt-1 font-display text-3xl font-bold text-ink">
-            {summary.totalProspects}
+            {summary.contactedCount}
           </p>
         </div>
         <div className="border-l border-hairline py-5 pl-5 pr-4">
@@ -155,17 +155,39 @@ export default async function FunnelPage() {
         </ol>
       </section>
 
-      {/* Compact lost counter + direct link */}
-      <section className="flex items-center justify-between gap-4 border-b border-hairline pb-6">
-        <p className="tabular-nums text-sm text-ink-secondary">
-          Perdus : <strong className="font-medium text-ink">{summary.lostCount}</strong>
-        </p>
-        <Link
-          href={summary.lostCount > 0 ? "/prospects?status=lost" : "/prospects"}
-          className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
-        >
-          {summary.lostCount > 0 ? "Voir les perdus" : "Voir les prospects"}
-        </Link>
+      {/* Compact lost & pre-contact counters + direct links */}
+      <section className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-6">
+        <div className="tabular-nums flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-ink-secondary">
+          <p>
+            Perdus : <strong className="font-medium text-ink">{summary.lostCount}</strong>
+          </p>
+          {summary.toContactCount > 0 ? (
+            <p>
+              À contacter :{" "}
+              <strong className="font-medium text-ink">
+                {summary.toContactCount}
+              </strong>
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {summary.toContactCount > 0 ? (
+            <Link
+              href="/prospects?status=to_contact"
+              className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
+            >
+              Voir à contacter
+            </Link>
+          ) : null}
+          <Link
+            href={
+              summary.lostCount > 0 ? "/prospects?status=lost_all" : "/prospects"
+            }
+            className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
+          >
+            {summary.lostCount > 0 ? "Voir les perdus" : "Voir les prospects"}
+          </Link>
+        </div>
       </section>
     </div>
   );

@@ -158,12 +158,76 @@ function parseChannel(raw: string): Channel {
 function parseStatus(raw: string): ProspectStatus {
   const key = normalizeHeader(raw);
   if (key === "sold" || key.includes("vendu")) return "sold";
+
+  // Lost sub-statuses first, then generic lost
+  if (
+    key === "lost not interested" ||
+    key.includes("pas interesse") ||
+    key.includes("refus")
+  ) {
+    return "lost_not_interested";
+  }
+  if (
+    key === "lost budget" ||
+    key.includes("budget") ||
+    key.includes("trop cher")
+  ) {
+    return "lost_budget";
+  }
+  if (
+    key === "lost no response" ||
+    key.includes("sans suite") ||
+    key.includes("ghost")
+  ) {
+    return "lost_no_response";
+  }
   if (key === "lost" || key.includes("perdu")) return "lost";
+
+  if (
+    key === "proposal sent" ||
+    key.includes("devis") ||
+    key.includes("offre") ||
+    key.includes("proposal")
+  ) {
+    return "proposal_sent";
+  }
+  if (
+    key === "callback later" ||
+    key.includes("recontacter") ||
+    key.includes("plus tard") ||
+    key.includes("callback")
+  ) {
+    return "callback_later";
+  }
+  if (
+    key === "demo scheduled" ||
+    key.includes("demo prevue") ||
+    key.includes("rdv demo")
+  ) {
+    return "demo_scheduled";
+  }
   if (key === "demo" || key.includes("demo")) return "demo";
   if (key.includes("probleme") || key.includes("problem")) {
     return "problem_discussed";
   }
   if (key.includes("repondu") || key.includes("replied")) return "replied";
+  if (
+    key === "decision maker absent" ||
+    key.includes("decideur") ||
+    key.includes("gerant absent") ||
+    key.includes("absent")
+  ) {
+    return "decision_maker_absent";
+  }
+  if (
+    key === "no answer" ||
+    key.includes("injoignable") ||
+    key.includes("sans reponse") ||
+    key.includes("no answer")
+  ) {
+    return "no_answer";
+  }
+  if (key === "to contact" || key === "a contacter") return "to_contact";
   return "contacted";
 }
 

@@ -86,7 +86,7 @@ export async function POST(request: Request) {
   const data = parsed.data;
   const db = getDb();
   const id = crypto.randomUUID();
-  const highestStage = resolveHighestStage("contacted", data.status);
+  const highestStage = resolveHighestStage(null, data.status);
   const now = new Date();
 
   const [created] = await db
