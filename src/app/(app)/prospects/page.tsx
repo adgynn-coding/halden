@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
 export default async function ProspectsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ group?: string; status?: string }>;
 }) {
   const session = await requireSession();
-  const { status } = await searchParams;
+  const { group, status } = await searchParams;
   const db = getDb();
 
   const rows = await db
@@ -33,6 +33,7 @@ export default async function ProspectsPage({
     <ProspectsList
       prospects={serialized}
       todayAbidjan={getTodayAbidjan()}
+      initialGroupFilter={group}
       initialStatusFilter={status}
     />
   );

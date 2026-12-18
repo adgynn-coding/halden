@@ -18,6 +18,7 @@ import {
 import type { CachedProspect } from "@/lib/offline/types";
 import { StatusSelectOptions } from "@/components/status-select-options";
 import {
+  getStatusGroup,
   isClosedStatus,
   STATUS_LABELS,
   type ProspectStatus,
@@ -211,6 +212,7 @@ export function FollowUpsList({
               const overdue = isFollowUpOverdue(p.followUpDate, todayAbidjan);
               const isBusy = busyId === p.id;
               const isTempOffline = p.id.startsWith("offline-");
+              const phase = getStatusGroup(p.status);
               return (
                 <li key={p.id} className="row-interactive space-y-3 py-4">
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
@@ -219,6 +221,9 @@ export function FollowUpsList({
                         <p className="font-medium text-ink">{p.name}</p>
                         <span className="text-xs text-ink-muted">
                           {p.businessType}
+                        </span>
+                        <span className="text-xs text-ink-muted">
+                          {phase.label}
                         </span>
                         {p.pendingSync ? (
                           <span className="text-xs font-medium text-warning">

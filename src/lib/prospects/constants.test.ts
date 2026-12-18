@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  getStatusGroup,
+  getStatusGroupId,
   isClosedStatus,
   isLostStatus,
+  isStatusGroupId,
   resolveHighestStage,
+  STATUS_GROUP_DEFAULT_STATUS,
   STATUS_GROUPS,
   STATUSES,
 } from "./constants";
@@ -67,5 +71,23 @@ describe("status classification helpers", () => {
     expect(isClosedStatus("lost_budget")).toBe(true);
     expect(isClosedStatus("to_contact")).toBe(false);
     expect(isClosedStatus("proposal_sent")).toBe(false);
+  });
+
+  it("maps statuses to their separated phase group and defaults", () => {
+    expect(getStatusGroupId("no_answer")).toBe("contact");
+    expect(getStatusGroupId("demo_scheduled")).toBe("discussion");
+    expect(getStatusGroupId("callback_later")).toBe("offer");
+    expect(getStatusGroupId("lost_budget")).toBe("closed");
+    expect(getStatusGroup("proposal_sent").label).toBe("Offre & Décision");
+
+    expect(isStatusGroupId("contact")).toBe(true);
+    expect(isStatusGroupId("unknown")).toBe(false);
+
+    for (const group of STATUS_GROUPS) {
+      const fallback = STATUS_GROUP_DEFAULT_STATUS[group.id];
+      expect((group.statuses as readonly string[]).includes(fallback)).toBe(
+        true,
+      );
+    }
   });
 });

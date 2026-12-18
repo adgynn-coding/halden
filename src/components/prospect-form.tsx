@@ -11,10 +11,11 @@ import {
   readCachedProspects,
   readOutboxActions,
 } from "@/lib/offline/store";
-import { StatusSelectOptions } from "@/components/status-select-options";
+import { StatusPicker } from "@/components/status-picker";
 import {
   CHANNEL_LABELS,
   CHANNELS,
+  isClosedStatus,
   type Channel,
   type ProspectStatus,
 } from "@/lib/prospects/constants";
@@ -392,25 +393,15 @@ export function ProspectForm({
             ))}
           </select>
         </div>
+      </div>
 
-        <div className="space-y-1.5">
-          <label
-            htmlFor="status"
-            className="block text-sm font-medium text-ink"
-          >
-            Statut
-          </label>
-          <select
-            id="status"
-            name="status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as ProspectStatus)}
-            className="min-h-11 w-full rounded-md border border-hairline bg-subtle px-3 text-ink"
-          >
-            <StatusSelectOptions />
-          </select>
-        </div>
+      <StatusPicker
+        value={status}
+        onChange={setStatus}
+        error={fieldErrors.status?.[0]}
+      />
 
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label
             htmlFor="followUpDate"
@@ -426,6 +417,11 @@ export function ProspectForm({
             onChange={(e) => setFollowUpDate(e.target.value)}
             className="tabular-nums min-h-11 w-full rounded-md border border-hairline bg-subtle px-3 text-ink"
           />
+          {isClosedStatus(status) ? (
+            <p className="text-xs text-ink-muted">
+              Un prospect clos n&apos;apparaît plus dans les relances du jour.
+            </p>
+          ) : null}
           {fieldErrors.followUpDate?.[0] ? (
             <p className="text-xs font-medium text-danger">
               {fieldErrors.followUpDate[0]}

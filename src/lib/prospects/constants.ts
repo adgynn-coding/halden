@@ -58,6 +58,13 @@ export const STATUS_GROUPS = [
   },
 ] as const;
 
+export type StatusGroup = (typeof STATUS_GROUPS)[number];
+export type StatusGroupId = StatusGroup["id"];
+
+export const STATUS_GROUP_IDS: readonly StatusGroupId[] = STATUS_GROUPS.map(
+  (g) => g.id,
+);
+
 export const STATUSES = [
   "to_contact",
   "contacted",
@@ -76,6 +83,14 @@ export const STATUSES = [
   "lost",
 ] as const;
 export type ProspectStatus = (typeof STATUSES)[number];
+
+export const STATUS_GROUP_DEFAULT_STATUS: Record<StatusGroupId, ProspectStatus> =
+  {
+    contact: "contacted",
+    discussion: "replied",
+    offer: "proposal_sent",
+    closed: "sold",
+  };
 
 export const CHANNEL_LABELS: Record<Channel, string> = {
   visit: "Visite",
@@ -103,6 +118,31 @@ export const STATUS_LABELS: Record<ProspectStatus, string> = {
 
 const LOST_STATUS_SET = new Set<string>(LOST_STATUSES);
 const CLOSED_STATUS_SET = new Set<string>(CLOSED_STATUSES);
+
+const STATUS_TO_GROUP_MAP = new Map<string, StatusGroup>();
+for (const group of STATUS_GROUPS) {
+  for (const status of group.statuses) {
+    STATUS_TO_GROUP_MAP.set(status, group);
+  }
+}
+
+export function isStatusGroupId(value: string): value is StatusGroupId {
+  return STATUS_GROUPS.some((g) => g.id === value);
+}
+
+export function getStatusGroupById(
+  groupId: string,
+): StatusGroup | undefined {
+  return STATUS_GROUPS.find((g) => g.id === groupId);
+}
+
+export function getStatusGroup(status: string): StatusGroup {
+  return STATUS_TO_GROUP_MAP.get(status) ?? STATUS_GROUPS[0];
+}
+
+export function getStatusGroupId(status: string): StatusGroupId {
+  return getStatusGroup(status).id;
+}
 
 export function isLostStatus(status: string): status is LostStatus {
   return LOST_STATUS_SET.has(status);

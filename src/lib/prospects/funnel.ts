@@ -1,10 +1,12 @@
 import {
   FUNNEL_STAGES,
   isLostStatus,
+  STATUS_GROUPS,
   STATUS_LABELS,
   STATUS_TO_FUNNEL_STAGE,
   type FunnelStage,
   type ProspectStatus,
+  type StatusGroupId,
 } from "./constants";
 
 export type FunnelProspectInput = {
@@ -32,6 +34,21 @@ export type FunnelDropOff = {
   dropped: number;
 };
 
+export type FunnelStatusBreakdown = {
+  status: ProspectStatus;
+  label: string;
+  count: number;
+  percentOfGroup: number;
+};
+
+export type FunnelGroupBreakdown = {
+  id: StatusGroupId;
+  label: string;
+  total: number;
+  percentOfAll: number;
+  statuses: FunnelStatusBreakdown[];
+};
+
 export type FunnelSummary = {
   totalProspects: number;
   toContactCount: number;
@@ -41,6 +58,7 @@ export type FunnelSummary = {
   lostCount: number;
   overallConversionRate: number;
   stages: FunnelStageMetric[];
+  groups: FunnelGroupBreakdown[];
   biggestDropOff: FunnelDropOff | null;
 };
 
@@ -65,7 +83,7 @@ function toStageIndex(value: string): number {
 
 /**
  * Computes cumulative conversion funnel counts using each prospect's `highestStage`,
- * alongside current-status counts and step-to-step drop-offs.
+ * alongside current-status counts, step-to-step drop-offs, and the 4-phase operational breakdown.
  * Pre-contact prospects (`highestStage === "to_contact"`) are tracked separately so
  * they do not distort contacted conversion rates.
  */
@@ -78,9 +96,12 @@ export function computeFunnelSummary(
   let lostCount = 0;
   const cumulativeCounts = FUNNEL_STAGES.map(() => 0);
   const currentCounts = FUNNEL_STAGES.map(() => 0);
+  const statusCounts = new Map<string, number>();
 
   for (const row of rows) {
     const status = row.status as ProspectStatus;
+    statusCounts.set(status, (statusCounts.get(status) ?? 0) + 1);
+
     const lost = isLostStatus(status);
     if (status === "sold") soldCount += 1;
     if (lost) lostCount += 1;
@@ -134,6 +155,33 @@ export function computeFunnelSummary(
     };
   });
 
+  const groups: FunnelGroupBreakdown[] = STATUS_GROUPS.map((group) => {
+    const total = group.statuses.reduce(
+      (sum, s) => sum + (statusCounts.get(s) ?? 0),
+      0,
+    );
+    const percentOfAll =
+      totalProspects === 0 ? 0 : Math.round((total / totalProspects) * 100);
+    const statuses: FunnelStatusBreakdown[] = group.statuses.map((status) => {
+      const count = statusCounts.get(status) ?? 0;
+      const percentOfGroup =
+        total === 0 ? 0 : Math.round((count / total) * 100);
+      return {
+        status,
+        label: STATUS_LABELS[status],
+        count,
+        percentOfGroup,
+      };
+    });
+    return {
+      id: group.id,
+      label: group.label,
+      total,
+      percentOfAll,
+      statuses,
+    };
+  });
+
   let biggestDropOff: FunnelDropOff | null = null;
   if (contactedCount > 0) {
     for (let i = 1; i < stages.length; i += 1) {
@@ -161,6 +209,7 @@ export function computeFunnelSummary(
     lostCount,
     overallConversionRate,
     stages,
+    groups,
     biggestDropOff,
   };
 }

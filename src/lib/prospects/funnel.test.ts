@@ -63,6 +63,30 @@ describe("computeFunnelSummary", () => {
       100,
       50,
     ]);
+
+    // 4 separated phase breakdowns
+    expect(
+      summary.groups.map((g) => ({
+        id: g.id,
+        total: g.total,
+        percentOfAll: g.percentOfAll,
+      })),
+    ).toEqual([
+      { id: "contact", total: 2, percentOfAll: 40 },
+      { id: "discussion", total: 1, percentOfAll: 20 },
+      { id: "offer", total: 0, percentOfAll: 0 },
+      { id: "closed", total: 2, percentOfAll: 40 },
+    ]);
+
+    const closedGroup = summary.groups.find((g) => g.id === "closed")!;
+    expect(
+      closedGroup.statuses
+        .filter((s) => s.count > 0)
+        .map((s) => ({ status: s.status, count: s.count, pct: s.percentOfGroup })),
+    ).toEqual([
+      { status: "sold", count: 1, pct: 50 },
+      { status: "lost_budget", count: 1, pct: 50 },
+    ]);
   });
 
   it("identifies the transition with the largest drop-off", () => {

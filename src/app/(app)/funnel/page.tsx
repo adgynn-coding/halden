@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDb } from "@/db";
 import { prospects } from "@/db/schema";
 import { requireSession } from "@/lib/auth-session";
+import { isLostStatus } from "@/lib/prospects/constants";
 import { computeFunnelSummary } from "@/lib/prospects/funnel";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ export default async function FunnelPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {/* 4 key figures */}
       <section
         aria-label="Synthèse"
@@ -75,8 +76,18 @@ export default async function FunnelPage() {
         </div>
       </section>
 
-      {/* Clean visual narrowing funnel */}
-      <section aria-label="Étapes du funnel">
+      {/* Cumulative narrowing funnel across the 6 conversion milestones */}
+      <section aria-label="Étapes du funnel" className="space-y-3">
+        <div className="space-y-1">
+          <h2 className="font-display text-lg font-bold text-ink">
+            Conversion par étape
+          </h2>
+          <p className="text-sm text-ink-secondary">
+            Chaque prospect compte jusqu&apos;à son étape maximale atteinte, y
+            compris les perdus.
+          </p>
+        </div>
+
         <ol className="border-y border-hairline">
           {summary.stages.map((stage, index) => {
             const prevStage = index > 0 ? summary.stages[index - 1] : null;
@@ -155,11 +166,107 @@ export default async function FunnelPage() {
         </ol>
       </section>
 
+      {/* 4 separated phase breakdowns showing exact operational status distribution */}
+      <section aria-label="Répartition par phase" className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="font-display text-lg font-bold text-ink">
+            Répartition par phase
+          </h2>
+          <p className="text-sm text-ink-secondary">
+            Cliquez sur une phase ou un statut pour ouvrir la liste filtrée.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          {summary.groups.map((group) => (
+            <div key={group.id} className="space-y-2">
+              <div className="flex items-baseline justify-between gap-3 border-b border-hairline pb-2.5">
+                <Link
+                  href={`/prospects?group=${group.id}`}
+                  className="font-display text-base font-bold text-ink hover:underline"
+                >
+                  {group.label}
+                </Link>
+                <div className="tabular-nums flex items-baseline gap-2">
+                  <span className="font-display text-lg font-bold text-ink">
+                    {group.total}
+                  </span>
+                  <span className="text-xs text-ink-muted">
+                    {group.percentOfAll} %
+                  </span>
+                </div>
+              </div>
+
+              <ul className="divide-y divide-hairline border-b border-hairline">
+                {group.statuses.map((item) => {
+                  const isSold = item.status === "sold";
+                  const isLost = isLostStatus(item.status);
+                  const barTone = isSold
+                    ? "bg-success"
+                    : isLost
+                      ? "bg-danger"
+                      : "bg-accent";
+                  const labelTone =
+                    item.count === 0
+                      ? "text-ink-muted"
+                      : isSold
+                        ? "font-medium text-success"
+                        : isLost
+                          ? "font-medium text-danger"
+                          : "font-medium text-ink";
+
+                  return (
+                    <li key={item.status}>
+                      <Link
+                        href={`/prospects?group=${group.id}&status=${item.status}`}
+                        className="row-interactive block px-1 py-3"
+                      >
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className={`text-sm ${labelTone}`}>
+                            {item.label}
+                          </span>
+                          <div className="tabular-nums flex items-baseline gap-2">
+                            <span
+                              className={`text-sm ${
+                                item.count === 0
+                                  ? "text-ink-muted"
+                                  : "font-medium text-ink"
+                              }`}
+                            >
+                              {item.count}
+                            </span>
+                            <span className="w-10 text-right text-xs text-ink-muted">
+                              {item.percentOfGroup} %
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="mt-2 h-0.5 w-full bg-surface-hover">
+                          {item.count > 0 ? (
+                            <div
+                              className={`h-full ${barTone}`}
+                              style={{
+                                width: `${Math.max(item.percentOfGroup, 4)}%`,
+                              }}
+                            />
+                          ) : null}
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Compact lost & pre-contact counters + direct links */}
       <section className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-6">
         <div className="tabular-nums flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-ink-secondary">
           <p>
-            Perdus : <strong className="font-medium text-ink">{summary.lostCount}</strong>
+            Perdus :{" "}
+            <strong className="font-medium text-ink">{summary.lostCount}</strong>
           </p>
           {summary.toContactCount > 0 ? (
             <p>
@@ -173,7 +280,7 @@ export default async function FunnelPage() {
         <div className="flex flex-wrap items-center gap-2">
           {summary.toContactCount > 0 ? (
             <Link
-              href="/prospects?status=to_contact"
+              href="/prospects?group=contact&status=to_contact"
               className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
             >
               Voir à contacter
@@ -181,7 +288,9 @@ export default async function FunnelPage() {
           ) : null}
           <Link
             href={
-              summary.lostCount > 0 ? "/prospects?status=lost_all" : "/prospects"
+              summary.lostCount > 0
+                ? "/prospects?group=closed&status=lost_all"
+                : "/prospects"
             }
             className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
           >
