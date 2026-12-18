@@ -8,8 +8,13 @@ import type { CachedProspect } from "@/lib/offline/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProspectsPage() {
+export default async function ProspectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
   const session = await requireSession();
+  const { status } = await searchParams;
   const db = getDb();
 
   const rows = await db
@@ -25,6 +30,10 @@ export default async function ProspectsPage() {
   }));
 
   return (
-    <ProspectsList prospects={serialized} todayAbidjan={getTodayAbidjan()} />
+    <ProspectsList
+      prospects={serialized}
+      todayAbidjan={getTodayAbidjan()}
+      initialStatusFilter={status}
+    />
   );
 }

@@ -25,11 +25,10 @@ export default async function FunnelPage() {
     return (
       <section className="border-y border-hairline py-10">
         <h2 className="font-display text-lg font-bold text-ink">
-          Aucune donnée de conversion
+          Aucune donnée
         </h2>
         <p className="mt-1.5 text-sm text-ink-secondary">
-          Enregistrez vos premiers prospects pour suivre vos taux de passage par
-          étape.
+          Ajoutez votre premier prospect pour afficher le funnel.
         </p>
         <div className="mt-5">
           <Link
@@ -45,118 +44,129 @@ export default async function FunnelPage() {
 
   return (
     <div className="space-y-8">
-      {/* Flat 4-metric strip separated by 1px hairlines */}
+      {/* 4 key figures */}
       <section
         aria-label="Synthèse"
         className="grid grid-cols-2 border-y border-hairline sm:grid-cols-4"
       >
         <div className="py-5 pr-4">
-          <p className="text-xs font-medium text-ink-muted">Total</p>
+          <p className="text-xs text-ink-muted">Contactés</p>
           <p className="tabular-nums mt-1 font-display text-3xl font-bold text-ink">
             {summary.totalProspects}
           </p>
         </div>
         <div className="border-l border-hairline py-5 pl-5 pr-4">
-          <p className="text-xs font-medium text-ink-muted">Actifs</p>
+          <p className="text-xs text-ink-muted">En cours</p>
           <p className="tabular-nums mt-1 font-display text-3xl font-bold text-ink">
             {summary.activeCount}
           </p>
         </div>
         <div className="border-t border-hairline py-5 pr-4 sm:border-l sm:border-t-0 sm:pl-5">
-          <p className="text-xs font-medium text-ink-muted">Vendus</p>
+          <p className="text-xs text-ink-muted">Vendus</p>
           <p className="tabular-nums mt-1 font-display text-3xl font-bold text-success">
             {summary.soldCount}
           </p>
         </div>
         <div className="border-l border-t border-hairline py-5 pl-5 sm:border-t-0">
-          <p className="text-xs font-medium text-ink-muted">Perdus</p>
-          <p className="tabular-nums mt-1 font-display text-3xl font-bold text-ink-secondary">
-            {summary.lostCount}
+          <p className="text-xs text-ink-muted">Conversion</p>
+          <p className="tabular-nums mt-1 font-display text-3xl font-bold text-ink">
+            {summary.overallConversionRate} %
           </p>
         </div>
       </section>
 
-      {/* Cumulative funnel stages */}
-      <section aria-label="Étapes cumulées" className="space-y-1">
-        <div className="flex items-baseline justify-between pb-3">
-          <h2 className="font-display text-base font-bold text-ink">
-            Passage par étape
-          </h2>
-          <p className="text-xs text-ink-muted">
-            Les prospects perdus restent comptés dans les étapes atteintes.
-          </p>
-        </div>
+      {/* Clean visual narrowing funnel */}
+      <section aria-label="Étapes du funnel">
+        <ol className="border-y border-hairline">
+          {summary.stages.map((stage, index) => {
+            const prevStage = index > 0 ? summary.stages[index - 1] : null;
+            const isBottleneck = Boolean(
+              summary.biggestDropOff &&
+                prevStage &&
+                summary.biggestDropOff.fromStage === prevStage.stage &&
+                summary.biggestDropOff.toStage === stage.stage,
+            );
+            const barWidth =
+              stage.count === 0 ? 0 : Math.max(stage.percentOfTotal, 6);
 
-        <ol className="divide-y divide-hairline border-y border-hairline">
-          {summary.stages.map((stage) => (
-            <li key={stage.stage} className="space-y-2.5 py-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-sm font-medium text-ink">
-                  {stage.label}
-                </span>
-                <div className="tabular-nums flex items-baseline gap-4 text-sm">
-                  <span className="font-display text-lg font-bold text-ink">
-                    {stage.count}
-                  </span>
-                  <span className="text-xs text-ink-muted">
-                    {stage.percentOfTotal} % du total
-                  </span>
-                  {stage.conversionFromPrevious !== null ? (
-                    <span className="min-w-20 text-right text-xs font-medium text-ink-secondary">
-                      {stage.conversionFromPrevious} % étape préc.
+            return (
+              <li key={stage.stage}>
+                {index > 0 ? (
+                  <div className="tabular-nums flex items-center justify-center gap-3 border-t border-hairline bg-subtle px-4 py-1.5 text-xs">
+                    <span className="text-ink-muted">
+                      {stage.conversionFromPrevious} %
                     </span>
-                  ) : (
-                    <span className="min-w-20 text-right text-xs text-ink-muted">
-                      Base
-                    </span>
-                  )}
-                </div>
-              </div>
+                    {stage.droppedFromPrevious !== null &&
+                    stage.droppedFromPrevious > 0 ? (
+                      <span
+                        className={
+                          isBottleneck
+                            ? "font-medium text-danger"
+                            : "text-ink-muted"
+                        }
+                      >
+                        -{stage.droppedFromPrevious}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
 
-              {/* Flat solid bar, zero gradients */}
-              <div
-                className="h-1.5 w-full bg-surface-hover"
-                role="progressbar"
-                aria-label={stage.label}
-                aria-valuenow={stage.percentOfTotal}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className="h-full bg-accent"
-                  style={{ width: `${stage.percentOfTotal}%` }}
-                />
-              </div>
-            </li>
-          ))}
+                <Link
+                  href={`/prospects?status=${stage.stage}`}
+                  className={`row-interactive block px-4 py-4 sm:px-5 ${
+                    index > 0 ? "border-t border-hairline" : ""
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-display text-base font-bold text-ink">
+                      {stage.label}
+                    </span>
+                    <div className="tabular-nums flex items-baseline gap-2">
+                      <span className="font-display text-xl font-bold text-ink">
+                        {stage.count}
+                      </span>
+                      <span className="text-xs text-ink-muted">
+                        {stage.percentOfTotal} %
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    className="mt-3 flex h-3 w-full items-center justify-center bg-surface-hover"
+                    role="progressbar"
+                    aria-label={`${stage.label} : ${stage.count} (${stage.percentOfTotal} %)`}
+                    aria-valuenow={stage.percentOfTotal}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    {barWidth > 0 ? (
+                      <div
+                        className={`h-full ${
+                          stage.stage === "sold" ? "bg-success" : "bg-accent"
+                        }`}
+                        style={{ width: `${barWidth}%` }}
+                      />
+                    ) : null}
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
-      {summary.biggestDropOff ? (
-        <section className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-6">
-          <p className="text-sm text-ink-secondary">
-            Perte principale entre{" "}
-            <strong className="font-medium text-ink">
-              {summary.biggestDropOff.fromLabel}
-            </strong>{" "}
-            et{" "}
-            <strong className="font-medium text-ink">
-              {summary.biggestDropOff.toLabel}
-            </strong>{" "}
-            :{" "}
-            <span className="tabular-nums font-medium text-ink">
-              {summary.biggestDropOff.dropped}
-            </span>{" "}
-            {summary.biggestDropOff.dropped > 1 ? "prospects" : "prospect"}.
-          </p>
-          <Link
-            href="/prospects"
-            className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
-          >
-            Voir les prospects
-          </Link>
-        </section>
-      ) : null}
+      {/* Compact lost counter + direct link */}
+      <section className="flex items-center justify-between gap-4 border-b border-hairline pb-6">
+        <p className="tabular-nums text-sm text-ink-secondary">
+          Perdus : <strong className="font-medium text-ink">{summary.lostCount}</strong>
+        </p>
+        <Link
+          href={summary.lostCount > 0 ? "/prospects?status=lost" : "/prospects"}
+          className="btn-secondary inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium"
+        >
+          {summary.lostCount > 0 ? "Voir les perdus" : "Voir les prospects"}
+        </Link>
+      </section>
     </div>
   );
 }

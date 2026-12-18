@@ -29,14 +29,22 @@ import { buildWhatsAppUrl, formatPhoneDisplay } from "@/lib/prospects/phone";
 export function ProspectsList({
   prospects: serverProspects,
   todayAbidjan,
+  initialStatusFilter,
 }: {
   prospects: CachedProspect[];
   todayAbidjan: string;
+  initialStatusFilter?: string;
 }) {
+  const validInitialStatus =
+    initialStatusFilter &&
+    (STATUSES as readonly string[]).includes(initialStatusFilter)
+      ? initialStatusFilter
+      : "all";
+
   const [mergedProspects, setMergedProspects] =
     useState<CachedProspect[]>(serverProspects);
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>(validInitialStatus);
   const [channelFilter, setChannelFilter] = useState<string>("all");
 
   useEffect(() => {

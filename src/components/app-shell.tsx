@@ -143,34 +143,38 @@ export function AppShell({
         <OfflineStatusBar />
 
         {/* Content */}
-        <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-12 lg:pt-8">
+        <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-12 lg:pt-8">
           {children}
         </main>
       </div>
 
-      {/* Mobile bottom navigation — 4 primary tabs, logout lives safely in Paramètres */}
-      <nav
-        aria-label="Navigation mobile"
-        className="fixed inset-x-0 bottom-0 z-20 flex border-t border-hairline bg-subtle pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        {NAV_ITEMS.map((item) => {
-          const active = isRouteActive(pathname, item.href);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium ${
-                active ? "bg-surface-hover text-ink" : "text-ink-muted"
-              }`}
-            >
-              <Icon size={20} stroke={1.5} aria-hidden="true" />
-              <span>{item.shortLabel}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      {/* Mobile floating capsule bottom navigation (HOMEBAR style, zero pure #000/#FFF) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[calc(14px+env(safe-area-inset-bottom))] lg:hidden">
+        <nav
+          aria-label="Navigation mobile"
+          className="pointer-events-auto flex w-full max-w-[296px] items-center justify-between rounded-full border border-dock-border bg-dock p-1.5"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = isRouteActive(pathname, item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-label={item.label}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-150 ease-out active:scale-95 ${
+                  active
+                    ? "bg-dock-active text-dock-active-icon"
+                    : "text-dock-icon"
+                }`}
+              >
+                <Icon size={22} stroke={1.5} aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
     </div>
   );
 }

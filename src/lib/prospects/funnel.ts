@@ -13,9 +13,13 @@ export type FunnelProspectInput = {
 export type FunnelStageMetric = {
   stage: FunnelStage;
   label: string;
+  /** Cumulative count of prospects that reached at least this stage (including lost ones). */
   count: number;
+  /** Count of prospects currently sitting at this exact status right now. */
+  currentCount: number;
   percentOfTotal: number;
   conversionFromPrevious: number | null;
+  droppedFromPrevious: number | null;
 };
 
 export type FunnelDropOff = {
@@ -31,6 +35,7 @@ export type FunnelSummary = {
   activeCount: number;
   soldCount: number;
   lostCount: number;
+  overallConversionRate: number;
   stages: FunnelStageMetric[];
   biggestDropOff: FunnelDropOff | null;
 };
@@ -52,7 +57,7 @@ function toStageIndex(value: string): number {
 
 /**
  * Computes cumulative conversion funnel counts using each prospect's `highestStage`,
- * so prospects marked "lost" remain counted in every stage they reached.
+ * alongside current-status counts and step-to-step drop-offs.
  */
 export function computeFunnelSummary(
   rows: readonly FunnelProspectInput[],
@@ -60,38 +65,49 @@ export function computeFunnelSummary(
   const totalProspects = rows.length;
   let soldCount = 0;
   let lostCount = 0;
-  const counts = [0, 0, 0, 0, 0];
+  const cumulativeCounts = [0, 0, 0, 0, 0];
+  const currentCounts = [0, 0, 0, 0, 0];
 
   for (const row of rows) {
     const status = row.status as ProspectStatus;
     if (status === "sold") soldCount += 1;
     if (status === "lost") lostCount += 1;
 
+    if (status !== "lost" && status in STAGE_INDEX) {
+      currentCounts[STAGE_INDEX[status as FunnelStage]] += 1;
+    }
+
     const reachedIndex = toStageIndex(row.highestStage);
     for (let i = 0; i <= reachedIndex; i += 1) {
-      counts[i] += 1;
+      cumulativeCounts[i] += 1;
     }
   }
 
   const activeCount = totalProspects - soldCount - lostCount;
+  const overallConversionRate =
+    totalProspects === 0 ? 0 : Math.round((soldCount / totalProspects) * 100);
 
   const stages: FunnelStageMetric[] = FUNNEL_STAGES.map((stage, index) => {
-    const count = counts[index];
+    const count = cumulativeCounts[index];
     const percentOfTotal =
       totalProspects === 0 ? 0 : Math.round((count / totalProspects) * 100);
     const conversionFromPrevious =
       index === 0
         ? null
-        : counts[index - 1] === 0
+        : cumulativeCounts[index - 1] === 0
           ? 0
-          : Math.round((count / counts[index - 1]) * 100);
+          : Math.round((count / cumulativeCounts[index - 1]) * 100);
+    const droppedFromPrevious =
+      index === 0 ? null : cumulativeCounts[index - 1] - count;
 
     return {
       stage,
       label: STATUS_LABELS[stage],
       count,
+      currentCount: currentCounts[index],
       percentOfTotal,
       conversionFromPrevious,
+      droppedFromPrevious,
     };
   });
 
@@ -118,6 +134,7 @@ export function computeFunnelSummary(
     activeCount,
     soldCount,
     lostCount,
+    overallConversionRate,
     stages,
     biggestDropOff,
   };

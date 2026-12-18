@@ -8,13 +8,16 @@ describe("computeFunnelSummary", () => {
     expect(summary.activeCount).toBe(0);
     expect(summary.soldCount).toBe(0);
     expect(summary.lostCount).toBe(0);
+    expect(summary.overallConversionRate).toBe(0);
     expect(summary.biggestDropOff).toBeNull();
     expect(summary.stages.map((s) => s.count)).toEqual([0, 0, 0, 0, 0]);
+    expect(summary.stages.map((s) => s.currentCount)).toEqual([0, 0, 0, 0, 0]);
     expect(summary.stages[0].conversionFromPrevious).toBeNull();
+    expect(summary.stages[0].droppedFromPrevious).toBeNull();
     expect(summary.stages[1].conversionFromPrevious).toBe(0);
   });
 
-  it("counts lost prospects in every stage up to their highest_stage", () => {
+  it("counts lost prospects in every stage up to their highest_stage and tracks current counts", () => {
     const summary = computeFunnelSummary([
       { status: "contacted", highestStage: "contacted" },
       { status: "replied", highestStage: "replied" },
@@ -26,9 +29,19 @@ describe("computeFunnelSummary", () => {
     expect(summary.activeCount).toBe(2);
     expect(summary.soldCount).toBe(1);
     expect(summary.lostCount).toBe(1);
+    expect(summary.overallConversionRate).toBe(25);
 
-    // Contacted: 4, Replied: 3, Problem discussed: 2, Demo: 2, Sold: 1
+    // Cumulative: Contacted 4, Replied 3, Problem discussed 2, Demo 2, Sold 1
     expect(summary.stages.map((s) => s.count)).toEqual([4, 3, 2, 2, 1]);
+    // Currently active/sold at each stage (lost excluded from currentCount)
+    expect(summary.stages.map((s) => s.currentCount)).toEqual([1, 1, 0, 0, 1]);
+    expect(summary.stages.map((s) => s.droppedFromPrevious)).toEqual([
+      null,
+      1,
+      1,
+      0,
+      1,
+    ]);
     expect(summary.stages.map((s) => s.percentOfTotal)).toEqual([
       100, 75, 50, 50, 25,
     ]);

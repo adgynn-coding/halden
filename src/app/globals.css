@@ -15,6 +15,11 @@
   --status-danger: #9E3B2B;
   --status-success: #3D6647;
   --status-warning: #8A5A1A;
+  --dock-bg: #252525;
+  --dock-border: #252525;
+  --dock-icon: #E4DDCC;
+  --dock-active-bg: #F5F1EA;
+  --dock-active-icon: #252525;
   color-scheme: light;
 }
 
@@ -32,6 +37,11 @@
   --status-danger: #E07A68;
   --status-success: #7BB588;
   --status-warning: #D9A45B;
+  --dock-bg: #1D1B1A;
+  --dock-border: #443A35;
+  --dock-icon: #C5B49D;
+  --dock-active-bg: #F5F1EA;
+  --dock-active-icon: #252525;
   color-scheme: dark;
 }
 
@@ -49,6 +59,11 @@
   --color-danger: var(--status-danger);
   --color-success: var(--status-success);
   --color-warning: var(--status-warning);
+  --color-dock: var(--dock-bg);
+  --color-dock-border: var(--dock-border);
+  --color-dock-icon: var(--dock-icon);
+  --color-dock-active: var(--dock-active-bg);
+  --color-dock-active-icon: var(--dock-active-icon);
   --font-sans: var(--font-satoshi), system-ui, -apple-system, sans-serif;
   --font-display: var(--font-cabinet), system-ui, -apple-system, sans-serif;
 }
