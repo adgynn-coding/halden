@@ -21,22 +21,30 @@ export function OfflineStatusBar() {
     setPendingCount(actions.length);
   }, []);
 
-  const triggerSync = useCallback(async () => {
-    if (typeof navigator !== "undefined" && !navigator.onLine) return;
-    setSyncing(true);
-    setSyncError(null);
-    try {
-      const result = await flushOutbox();
-      setPendingCount(result.remainingCount);
-      if (result.error) {
-        setSyncError(result.error);
-      } else if (result.syncedCount > 0) {
-        router.refresh();
+  const triggerSync = useCallback(
+    async (force = false) => {
+      if (!force && typeof navigator !== "undefined" && !navigator.onLine) {
+        return;
       }
-    } finally {
-      setSyncing(false);
-    }
-  }, [router]);
+      setSyncing(true);
+      setSyncError(null);
+      try {
+        const result = await flushOutbox({ force });
+        setPendingCount(result.remainingCount);
+        if (result.error) {
+          setSyncError(result.error);
+        } else {
+          setIsOnline(true);
+          if (result.syncedCount > 0) {
+            router.refresh();
+          }
+        }
+      } finally {
+        setSyncing(false);
+      }
+    },
+    [router],
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -112,7 +120,7 @@ export function OfflineStatusBar() {
       {isOnline && pendingCount > 0 ? (
         <button
           type="button"
-          onClick={() => void triggerSync()}
+          onClick={() => void triggerSync(true)}
           disabled={syncing}
           className="btn-secondary inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-xs font-medium disabled:opacity-60"
         >

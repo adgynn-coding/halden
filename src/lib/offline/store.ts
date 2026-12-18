@@ -158,16 +158,16 @@ let activeFlush: Promise<FlushResult> | null = null;
  * Replays queued offline mutations sequentially against the authenticated Halden API.
  * Maps temporary offline IDs to real server IDs for dependent edits queued while offline.
  */
-export function flushOutbox(): Promise<FlushResult> {
+export function flushOutbox(options?: { force?: boolean }): Promise<FlushResult> {
   if (activeFlush) return activeFlush;
-  activeFlush = runFlush().finally(() => {
+  activeFlush = runFlush(options?.force ?? false).finally(() => {
     activeFlush = null;
   });
   return activeFlush;
 }
 
-async function runFlush(): Promise<FlushResult> {
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
+async function runFlush(force: boolean): Promise<FlushResult> {
+  if (!force && typeof navigator !== "undefined" && !navigator.onLine) {
     const pending = await readOutboxActions();
     return { syncedCount: 0, remainingCount: pending.length, error: null };
   }
@@ -186,6 +186,7 @@ async function runFlush(): Promise<FlushResult> {
         const res = await fetch("/api/prospects", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
           body: JSON.stringify(action.payload),
         });
         if (res.status === 401) {
@@ -199,7 +200,7 @@ async function runFlush(): Promise<FlushResult> {
           return {
             syncedCount,
             remainingCount: actions.length - syncedCount,
-            error: "Erreur de synchronisation. Réessayez.",
+            error: `Erreur serveur (${res.status}). Réessayez.`,
           };
         }
         const data = (await res.json()) as { prospect?: { id: string } };
@@ -213,6 +214,7 @@ async function runFlush(): Promise<FlushResult> {
         const res = await fetch(`/api/prospects/${resolvedId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
           body: JSON.stringify(action.payload),
         });
         if (res.status === 401) {
@@ -226,7 +228,7 @@ async function runFlush(): Promise<FlushResult> {
           return {
             syncedCount,
             remainingCount: actions.length - syncedCount,
-            error: "Erreur de synchronisation. Réessayez.",
+            error: `Erreur serveur (${res.status}). Réessayez.`,
           };
         }
         await removeOutboxAction(action.id);
@@ -236,6 +238,7 @@ async function runFlush(): Promise<FlushResult> {
         const res = await fetch(`/api/prospects/${resolvedId}/quick`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
           body: JSON.stringify(action.payload),
         });
         if (res.status === 401) {
@@ -249,7 +252,7 @@ async function runFlush(): Promise<FlushResult> {
           return {
             syncedCount,
             remainingCount: actions.length - syncedCount,
-            error: "Erreur de synchronisation. Réessayez.",
+            error: `Erreur serveur (${res.status}). Réessayez.`,
           };
         }
         await removeOutboxAction(action.id);
@@ -259,6 +262,7 @@ async function runFlush(): Promise<FlushResult> {
         if (!resolvedId.startsWith("offline-")) {
           const res = await fetch(`/api/prospects/${resolvedId}`, {
             method: "DELETE",
+            credentials: "same-origin",
           });
           if (res.status === 401) {
             return {
@@ -271,7 +275,7 @@ async function runFlush(): Promise<FlushResult> {
             return {
               syncedCount,
               remainingCount: actions.length - syncedCount,
-              error: "Erreur de synchronisation. Réessayez.",
+              error: `Erreur serveur (${res.status}). Réessayez.`,
             };
           }
         }
@@ -279,12 +283,11 @@ async function runFlush(): Promise<FlushResult> {
         syncedCount += 1;
       }
     } catch {
-      // Network dropped mid-sync; keep remaining actions safely queued
       const remaining = await readOutboxActions();
       return {
         syncedCount,
         remainingCount: remaining.length,
-        error: null,
+        error: "Connexion impossible pour le moment. Réessayez.",
       };
     }
   }

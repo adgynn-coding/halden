@@ -284,7 +284,7 @@ export function SettingsClient({
     setSyncing(true);
     setCacheFeedback(null);
     try {
-      const result = await flushOutbox();
+      const result = await flushOutbox({ force: true });
       setPendingCount(result.remainingCount);
       setCacheFeedback(
         result.error
